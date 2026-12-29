@@ -997,6 +997,96 @@
       margin-top: 4px;
     }
 
+    /* Cloud Sync */
+    .sync-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .sync-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--surface-subtle);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .sync-dot.synced { background: var(--success); }
+    .sync-dot.syncing { background: var(--accent); animation: syncPulse 1s ease-in-out infinite; }
+    .sync-dot.error { background: var(--q1); }
+
+    @keyframes syncPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .sync-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sync-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .sync-help {
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+
+    .sync-help ol {
+      padding-left: 16px;
+      margin-top: 4px;
+    }
+
+    .sync-action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .sync-status-msg {
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+    }
+
     /* Footer */
     .app-footer {
       max-width: 1280px;
@@ -1583,6 +1673,11 @@
           模板与导航
         </button>
       </nav>
+
+      <button class="sync-btn" id="btnOpenSyncModal" type="button" title="GitHub 云端多设备同步设置">
+        <span class="sync-dot" id="syncStatusDot"></span>
+        <span id="syncStatusText">云同步</span>
+      </button>
     </div>
   </header>
 
@@ -1974,7 +2069,7 @@
   </main>
 
   <footer class="app-footer">
-    <div>数据仅保存在你的浏览器本地（单文件离线可用），无需登录或后端服务。</div>
+    <div>默认保存在浏览器本地（离线可用）；配置右上角「云同步」即可自动同步至你的 GitHub 仓库。</div>
     <div class="footer-links">
       <button class="footer-btn" id="btnExportBackup">导出备份 (JSON)</button>
       <button class="footer-btn" id="btnImportBackupTrigger">导入备份</button>
@@ -2022,6 +2117,74 @@
     </div>
   </div>
 
+  <!-- GitHub Sync Modal -->
+  <div class="modal-backdrop" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal" style="max-width: 500px; max-height: 90vh; overflow-y: auto;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div class="modal-title" id="syncModalTitle">GitHub 多设备云同步</div>
+        <button class="btn-icon" id="btnCloseSyncModal" aria-label="关闭">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="sync-status-msg" id="syncModalStatus">尚未配置 GitHub 同步，数据仅保存在当前浏览器本地。</div>
+
+      <div class="sync-row-2">
+        <div class="form-group">
+          <label class="form-label" for="syncOwner">GitHub 用户名 / 组织</label>
+          <input class="input" id="syncOwner" type="text" placeholder="例如：your-name" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="syncRepo">仓库名</label>
+          <input class="input" id="syncRepo" type="text" placeholder="例如：my-workbench" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="sync-row-2">
+        <div class="form-group">
+          <label class="form-label" for="syncBranch">分支</label>
+          <input class="input" id="syncBranch" type="text" value="main" placeholder="main" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="syncPath">数据文件路径</label>
+          <input class="input" id="syncPath" type="text" value="workbench-data.json" placeholder="workbench-data.json" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="syncToken">Personal Access Token (仅保存在本机浏览器，绝不上传)</label>
+        <input class="input" id="syncToken" type="password" placeholder="github_pat_... 或 ghp_..." autocomplete="off">
+      </div>
+
+      <label class="sync-toggle-row" style="cursor:pointer;">
+        <span>修改后自动同步到 GitHub（防抖 2 秒）</span>
+        <input type="checkbox" id="syncAutoPush" checked style="width:16px; height:16px; accent-color:var(--accent);">
+      </label>
+
+      <div class="sync-action-grid">
+        <button class="btn btn-ghost btn-sm" type="button" id="btnSyncPull">从云端拉取最新</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="btnSyncPush">立即推送到云端</button>
+      </div>
+
+      <details class="sync-help">
+        <summary style="cursor:pointer; font-weight:600; color:var(--text);">如何获取 GitHub Token（1 分钟搞定）？</summary>
+        <ol>
+          <li>打开 GitHub → 右上角头像 → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b>。</li>
+          <li>点击 <b>Generate new token</b>，Repository access 选择 <b>Only select repositories</b> 并勾选你的工作台仓库。</li>
+          <li>在 Repository permissions 中把 <b>Contents</b> 设为 <b>Read and write</b>，生成后粘贴到上方即可（每台新设备首次打开填一次）。</li>
+        </ol>
+      </details>
+
+      <div class="modal-footer" style="justify-content: space-between; margin-top: 2px;">
+        <button class="btn btn-ghost btn-sm" type="button" id="btnSyncClear" style="color:var(--q1);">清除本机配置</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost" type="button" id="btnCancelSync">取消</button>
+          <button class="btn btn-primary" type="button" id="btnSaveSync">保存并同步</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-container" id="toastContainer"></div>
 
   <script>
@@ -2029,6 +2192,7 @@
       'use strict';
 
       var STORAGE_KEY = 'minimal_personal_workbench_v1';
+      var SYNC_CFG_KEY = 'minimal_personal_workbench_sync_cfg_v1';
 
       var WEEK_DAYS = [
         { key: 'flex', label: '本周弹性', short: '弹性', offset: null },
@@ -2226,19 +2390,304 @@
             notes: parsed.notes && typeof parsed.notes === 'object' ? Object.assign({}, def.notes, parsed.notes) : def.notes,
             weeklyTasks: Array.isArray(parsed.weeklyTasks) ? parsed.weeklyTasks : def.weeklyTasks,
             bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : def.bookmarks,
-            pomo: parsed.pomo && typeof parsed.pomo === 'object' ? Object.assign({}, def.pomo, parsed.pomo) : def.pomo
+            pomo: parsed.pomo && typeof parsed.pomo === 'object' ? Object.assign({}, def.pomo, parsed.pomo) : def.pomo,
+            updatedAt: Number(parsed.updatedAt) || 0
           };
         } catch (e) {
           return getDefaultState();
         }
       }
 
-      function saveState() {
+      var syncRuntime = {
+        status: 'idle', // idle | syncing | synced | error
+        message: '尚未配置 GitHub 同步，数据仅保存在当前浏览器本地。',
+        lastSyncedAt: '',
+        remoteSha: null,
+        debounceTimer: null,
+        inFlight: false,
+        pendingPush: false
+      };
+
+      function loadSyncCfg() {
+        try {
+          var raw = localStorage.getItem(SYNC_CFG_KEY);
+          if (!raw) return { owner: '', repo: '', branch: 'main', path: 'workbench-data.json', token: '', autoPush: true };
+          var parsed = JSON.parse(raw);
+          return {
+            owner: String(parsed.owner || '').trim(),
+            repo: String(parsed.repo || '').trim(),
+            branch: String(parsed.branch || 'main').trim() || 'main',
+            path: String(parsed.path || 'workbench-data.json').trim() || 'workbench-data.json',
+            token: String(parsed.token || '').trim(),
+            autoPush: parsed.autoPush !== false
+          };
+        } catch (e) {
+          return { owner: '', repo: '', branch: 'main', path: 'workbench-data.json', token: '', autoPush: true };
+        }
+      }
+
+      var syncCfg = loadSyncCfg();
+
+      function saveSyncCfg() {
+        try {
+          localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function isSyncConfigured() {
+        return !!(syncCfg.owner && syncCfg.repo && syncCfg.token && syncCfg.path);
+      }
+
+      function utf8ToBase64(str) {
+        var bytes = new TextEncoder().encode(str);
+        var bin = '';
+        for (var i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin);
+      }
+
+      function base64ToUtf8(b64) {
+        var clean = String(b64 || '').replace(/\s+/g, '');
+        var bin = atob(clean);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+      }
+
+      function updateSyncUi() {
+        var dot = document.getElementById('syncStatusDot');
+        var text = document.getElementById('syncStatusText');
+        var modalMsg = document.getElementById('syncModalStatus');
+        if (!dot || !text) return;
+
+        dot.className = 'sync-dot';
+        if (!isSyncConfigured()) {
+          text.textContent = '云同步';
+          if (modalMsg) modalMsg.textContent = '尚未配置 GitHub 同步，数据仅保存在当前浏览器本地。';
+          return;
+        }
+        if (syncRuntime.status === 'syncing') {
+          dot.classList.add('syncing');
+          text.textContent = '同步中...';
+        } else if (syncRuntime.status === 'synced') {
+          dot.classList.add('synced');
+          text.textContent = syncRuntime.lastSyncedAt ? ('已同步 ' + syncRuntime.lastSyncedAt) : '已同步';
+        } else if (syncRuntime.status === 'error') {
+          dot.classList.add('error');
+          text.textContent = '同步异常';
+        } else {
+          dot.classList.add('synced');
+          text.textContent = '已连接';
+        }
+        if (modalMsg && syncRuntime.message) {
+          modalMsg.textContent = syncRuntime.message;
+        }
+      }
+
+      function nowTimeShort() {
+        var d = new Date();
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function buildGithubContentsUrl() {
+        var cleanPath = syncCfg.path.replace(/^\/+/, '');
+        var encPath = cleanPath.split('/').map(encodeURIComponent).join('/');
+        return 'https://api.github.com/repos/' + encodeURIComponent(syncCfg.owner) + '/' +
+          encodeURIComponent(syncCfg.repo) + '/contents/' + encPath;
+      }
+
+      function applyRemoteState(remoteData) {
+        var def = getDefaultState();
+        state = {
+          tasks: Array.isArray(remoteData.tasks) ? remoteData.tasks : def.tasks,
+          weeklyTasks: Array.isArray(remoteData.weeklyTasks) ? remoteData.weeklyTasks : def.weeklyTasks,
+          notes: remoteData.notes && typeof remoteData.notes === 'object' ? Object.assign({}, def.notes, remoteData.notes) : def.notes,
+          bookmarks: Array.isArray(remoteData.bookmarks) ? remoteData.bookmarks : def.bookmarks,
+          pomo: remoteData.pomo && typeof remoteData.pomo === 'object' ? Object.assign({}, def.pomo, remoteData.pomo) : def.pomo,
+          updatedAt: Number(remoteData.updatedAt) || Date.now()
+        };
+        var curWk = getCurrentWeekKey();
+        (state.weeklyTasks || []).forEach(function (wt) {
+          if (!wt.weekKey) wt.weekKey = curWk;
+        });
+        saveStateLocalOnly();
+        renderAll();
+      }
+
+      function saveStateLocalOnly() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
           // Ignore storage quota or sandbox restriction errors
         }
+      }
+
+      function saveState() {
+        state.updatedAt = Date.now();
+        saveStateLocalOnly();
+        if (isSyncConfigured() && syncCfg.autoPush) {
+          scheduleAutoPush();
+        }
+      }
+
+      function scheduleAutoPush() {
+        if (syncRuntime.debounceTimer) clearTimeout(syncRuntime.debounceTimer);
+        syncRuntime.status = 'syncing';
+        syncRuntime.message = '检测到改动，将在 2 秒后自动推送至 GitHub...';
+        updateSyncUi();
+        syncRuntime.debounceTimer = setTimeout(function () {
+          syncRuntime.debounceTimer = null;
+          pushToGithub(false);
+        }, 2000);
+      }
+
+      function pullFromGithub(forceOverwrite, isAutoOnLoad) {
+        if (!isSyncConfigured()) {
+          if (!isAutoOnLoad) showToast('请先填写完整的 GitHub 同步配置');
+          return Promise.resolve(false);
+        }
+        syncRuntime.status = 'syncing';
+        syncRuntime.message = '正在从 GitHub 拉取数据...';
+        updateSyncUi();
+
+        var url = buildGithubContentsUrl() + '?ref=' + encodeURIComponent(syncCfg.branch) + '&_t=' + Date.now();
+        return fetch(url, {
+          method: 'GET',
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': 'Bearer ' + syncCfg.token
+          }
+        }).then(function (res) {
+          if (res.status === 404) {
+            // File doesn't exist in repo yet — push local data to initialize it!
+            syncRuntime.remoteSha = null;
+            if (isAutoOnLoad) {
+              return pushToGithub(false).then(function () { return true; });
+            }
+            syncRuntime.status = 'idle';
+            syncRuntime.message = '仓库中尚无 ' + syncCfg.path + '，可点击「立即推送到云端」创建。';
+            updateSyncUi();
+            showToast('云端尚无数据文件，请先推送创建');
+            return false;
+          }
+          if (!res.ok) {
+            throw new Error('GitHub 返回状态 ' + res.status + '（请检查仓库名、分支和 Token 权限）');
+          }
+          return res.json().then(function (json) {
+            syncRuntime.remoteSha = json.sha || null;
+            var text = base64ToUtf8(json.content || '');
+            var remoteData = JSON.parse(text);
+            var localTs = Number(state.updatedAt) || 0;
+            var remoteTs = Number(remoteData.updatedAt) || 0;
+
+            if (forceOverwrite || remoteTs > localTs || !isAutoOnLoad) {
+              applyRemoteState(remoteData);
+              syncRuntime.status = 'synced';
+              syncRuntime.lastSyncedAt = nowTimeShort();
+              syncRuntime.message = '已于 ' + syncRuntime.lastSyncedAt + ' 从 GitHub 拉取最新数据。';
+              updateSyncUi();
+              showToast('已从 GitHub 同步最新数据');
+              return true;
+            }
+            if (localTs > remoteTs && syncCfg.autoPush) {
+              return pushToGithub(false);
+            }
+            syncRuntime.status = 'synced';
+            syncRuntime.lastSyncedAt = nowTimeShort();
+            syncRuntime.message = '云端与本地数据已是最新（' + syncRuntime.lastSyncedAt + '）。';
+            updateSyncUi();
+            return true;
+          });
+        }).catch(function (err) {
+          syncRuntime.status = 'error';
+          syncRuntime.message = '拉取失败：' + (err && err.message ? err.message : '网络异常');
+          updateSyncUi();
+          if (!isAutoOnLoad) showToast('GitHub 拉取失败，请检查配置');
+          return false;
+        });
+      }
+
+      function pushToGithub(manual) {
+        if (!isSyncConfigured()) {
+          if (manual) showToast('请先填写完整的 GitHub 同步配置');
+          return Promise.resolve(false);
+        }
+        if (syncRuntime.inFlight) {
+          syncRuntime.pendingPush = true;
+          return Promise.resolve(false);
+        }
+        syncRuntime.inFlight = true;
+        syncRuntime.status = 'syncing';
+        syncRuntime.message = '正在推送数据到 GitHub...';
+        updateSyncUi();
+
+        var url = buildGithubContentsUrl();
+        var ensureShaPromise = syncRuntime.remoteSha
+          ? Promise.resolve(syncRuntime.remoteSha)
+          : fetch(url + '?ref=' + encodeURIComponent(syncCfg.branch) + '&_t=' + Date.now(), {
+              method: 'GET',
+              headers: {
+                'Accept': 'application/vnd.github+json',
+                'Authorization': 'Bearer ' + syncCfg.token
+              }
+            }).then(function (r) {
+              if (r.status === 404) return null;
+              if (!r.ok) throw new Error('读取远端版本失败 (' + r.status + ')');
+              return r.json().then(function (j) { return j.sha || null; });
+            });
+
+        return ensureShaPromise.then(function (sha) {
+          syncRuntime.remoteSha = sha;
+          var payload = {
+            message: 'sync workbench data ' + getTodayStr() + ' ' + nowTimeShort(),
+            content: utf8ToBase64(JSON.stringify(state, null, 2)),
+            branch: syncCfg.branch
+          };
+          if (sha) payload.sha = sha;
+          return fetch(url, {
+            method: 'PUT',
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + syncCfg.token
+            },
+            body: JSON.stringify(payload)
+          });
+        }).then(function (res) {
+          if (res.status === 409) {
+            syncRuntime.remoteSha = null;
+            throw new Error('远端有新更新（冲突），请先点击「从云端拉取最新」或重试推送');
+          }
+          if (!res.ok) {
+            throw new Error('推送失败 (' + res.status + ')，请确认 Token 具备 Contents 读写权限');
+          }
+          return res.json();
+        }).then(function (json) {
+          syncRuntime.remoteSha = (json && json.content && json.content.sha) ? json.content.sha : syncRuntime.remoteSha;
+          syncRuntime.status = 'synced';
+          syncRuntime.lastSyncedAt = nowTimeShort();
+          syncRuntime.message = '已于 ' + syncRuntime.lastSyncedAt + ' 成功同步至 GitHub。';
+          updateSyncUi();
+          if (manual) showToast('已成功推送到 GitHub');
+          return true;
+        }).catch(function (err) {
+          syncRuntime.status = 'error';
+          syncRuntime.message = '同步失败：' + (err && err.message ? err.message : '网络异常');
+          updateSyncUi();
+          if (manual) showToast('GitHub 推送失败，请查看同步窗口提示');
+          return false;
+        }).finally(function () {
+          syncRuntime.inFlight = false;
+          if (syncRuntime.pendingPush) {
+            syncRuntime.pendingPush = false;
+            scheduleAutoPush();
+          }
+        });
       }
 
       var state = loadState();
@@ -3707,10 +4156,92 @@
         });
       });
 
+      // Sync modal bindings
+      function openSyncModal() {
+        document.getElementById('syncOwner').value = syncCfg.owner;
+        document.getElementById('syncRepo').value = syncCfg.repo;
+        document.getElementById('syncBranch').value = syncCfg.branch || 'main';
+        document.getElementById('syncPath').value = syncCfg.path || 'workbench-data.json';
+        document.getElementById('syncToken').value = syncCfg.token;
+        document.getElementById('syncAutoPush').checked = syncCfg.autoPush !== false;
+        updateSyncUi();
+        document.getElementById('syncModal').classList.add('open');
+      }
+
+      function closeSyncModal() {
+        document.getElementById('syncModal').classList.remove('open');
+      }
+
+      function readSyncFormIntoCfg() {
+        syncCfg = {
+          owner: document.getElementById('syncOwner').value.trim(),
+          repo: document.getElementById('syncRepo').value.trim(),
+          branch: document.getElementById('syncBranch').value.trim() || 'main',
+          path: document.getElementById('syncPath').value.trim() || 'workbench-data.json',
+          token: document.getElementById('syncToken').value.trim(),
+          autoPush: document.getElementById('syncAutoPush').checked
+        };
+        saveSyncCfg();
+      }
+
+      document.getElementById('btnOpenSyncModal').addEventListener('click', openSyncModal);
+      document.getElementById('btnCloseSyncModal').addEventListener('click', closeSyncModal);
+      document.getElementById('btnCancelSync').addEventListener('click', closeSyncModal);
+
+      document.getElementById('btnSaveSync').addEventListener('click', function () {
+        readSyncFormIntoCfg();
+        if (!isSyncConfigured()) {
+          showToast('请填写用户名、仓库名和 Token');
+          return;
+        }
+        syncRuntime.remoteSha = null;
+        showToast('同步配置已保存，正在连接...');
+        pullFromGithub(false, true);
+      });
+
+      document.getElementById('btnSyncPull').addEventListener('click', function () {
+        readSyncFormIntoCfg();
+        if (!isSyncConfigured()) {
+          showToast('请先填写完整的 GitHub 同步配置');
+          return;
+        }
+        pullFromGithub(true, false);
+      });
+
+      document.getElementById('btnSyncPush').addEventListener('click', function () {
+        readSyncFormIntoCfg();
+        if (!isSyncConfigured()) {
+          showToast('请先填写完整的 GitHub 同步配置');
+          return;
+        }
+        pushToGithub(true);
+      });
+
+      document.getElementById('btnSyncClear').addEventListener('click', function () {
+        openConfirm('清除云同步配置', '仅清除当前浏览器的 GitHub 同步配置与 Token，不会删除你的本地待办或仓库数据。确定继续？', function () {
+          if (syncRuntime.debounceTimer) clearTimeout(syncRuntime.debounceTimer);
+          syncCfg = { owner: '', repo: '', branch: 'main', path: 'workbench-data.json', token: '', autoPush: true };
+          syncRuntime.remoteSha = null;
+          syncRuntime.status = 'idle';
+          syncRuntime.lastSyncedAt = '';
+          syncRuntime.message = '尚未配置 GitHub 同步，数据仅保存在当前浏览器本地。';
+          try { localStorage.removeItem(SYNC_CFG_KEY); } catch (e) {}
+          document.getElementById('syncOwner').value = '';
+          document.getElementById('syncRepo').value = '';
+          document.getElementById('syncToken').value = '';
+          updateSyncUi();
+          showToast('已清除本机云同步配置');
+        });
+      });
+
       // Init
       updateClock();
       setInterval(updateClock, 15000);
       renderAll();
+      updateSyncUi();
+      if (isSyncConfigured()) {
+        pullFromGithub(false, true);
+      }
     })();
   </script>
 </body>

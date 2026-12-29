@@ -1,0 +1,3717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人工作台 · 极简专注与复盘</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #fafbfc;
+      --border: #e6e8ec;
+      --border-strong: #d0d5dd;
+      --text: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #8a9099;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --q1: #dc2626;
+      --q1-bg: #fef2f2;
+      --q1-border: #fecaca;
+      --q2: #2563eb;
+      --q2-bg: #eff6ff;
+      --q2-border: #bfdbfe;
+      --q3: #d97706;
+      --q3-bg: #fffbeb;
+      --q3-border: #fde68a;
+      --q4: #64748b;
+      --q4-bg: #f8fafc;
+      --q4-border: #e2e8f0;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.06);
+      --font: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Layout */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--text);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .main-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Grid layouts */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-hint {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #27272a;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .btn-icon {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 7px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-icon:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* Inputs */
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .textarea {
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    /* Quick add row */
+    .add-task-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .add-task-row .input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .add-task-row .select {
+      width: auto;
+      min-width: 128px;
+    }
+
+    /* Task list */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .task-item:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .task-item.done {
+      opacity: 0.6;
+      background: var(--surface-subtle);
+    }
+
+    .task-item.done .task-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .check-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .task-item.done .check-btn {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-text {
+      font-size: 13.5px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .tag-q1 { color: var(--q1); background: var(--q1-bg); border-color: var(--q1-border); }
+    .tag-q2 { color: var(--q2); background: var(--q2-bg); border-color: var(--q2-border); }
+    .tag-q3 { color: var(--q3); background: var(--q3-bg); border-color: var(--q3-border); }
+    .tag-q4 { color: var(--q4); background: var(--q4-bg); border-color: var(--q4-border); }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .mini-select {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    /* Filter pills */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg);
+      border: 1px solid transparent;
+    }
+
+    .filter-pill:hover {
+      color: var(--text);
+    }
+
+    .filter-pill.active {
+      background: var(--text);
+      color: #fff;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: var(--surface-subtle);
+    }
+
+    /* Pomodoro */
+    .pomo-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 0 2px;
+    }
+
+    .pomo-modes {
+      display: flex;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+
+    .pomo-mode-btn {
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .pomo-mode-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pomo-ring-wrap {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pomo-ring-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .pomo-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .pomo-time {
+      font-size: 36px;
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .pomo-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pomo-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pomo-focus-task {
+      width: 100%;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Eisenhower Matrix */
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .quad-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quad-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quad-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quad-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+    }
+
+    .quad-q1 .quad-dot { background: var(--q1); }
+    .quad-q2 .quad-dot { background: var(--q2); }
+    .quad-q3 .quad-dot { background: var(--q3); }
+    .quad-q4 .quad-dot { background: var(--q4); }
+
+    .quad-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .quad-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .quad-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Notes & Markdown */
+    .notes-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .md-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .md-insert-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .md-editor {
+      min-height: 400px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.7;
+      padding: 14px;
+    }
+
+    .md-preview {
+      min-height: 400px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+
+    .md-preview h1 { font-size: 19px; font-weight: 650; margin: 12px 0 8px; }
+    .md-preview h2 { font-size: 16px; font-weight: 650; margin: 14px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+    .md-preview h3 { font-size: 14px; font-weight: 600; margin: 10px 0 4px; }
+    .md-preview p { margin: 6px 0; }
+    .md-preview ul, .md-preview ol { padding-left: 20px; margin: 6px 0; }
+    .md-preview li { margin: 3px 0; }
+    .md-preview blockquote { border-left: 3px solid var(--border-strong); padding-left: 10px; color: var(--text-secondary); margin: 8px 0; }
+    .md-preview code { background: #e9ecef; padding: 1px 5px; border-radius: 4px; font-family: var(--mono); font-size: 12px; }
+    .md-preview pre { background: #18181b; color: #f4f4f5; padding: 12px; border-radius: 8px; overflow-x: auto; margin: 8px 0; font-family: var(--mono); font-size: 12px; }
+    .md-preview pre code { background: transparent; padding: 0; color: inherit; }
+    .md-preview hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+    .md-preview .md-check { display: flex; align-items: center; gap: 6px; list-style: none; margin-left: -18px; }
+
+    /* Daily note tabs */
+    .note-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .note-tab {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .note-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--q2-border);
+      color: var(--accent);
+    }
+
+    /* Templates & Nav */
+    .templates-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .template-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .template-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .template-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .template-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .template-cat {
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg);
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .template-preview {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      white-space: pre-wrap;
+      max-height: 132px;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .template-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Bookmarks */
+    .bookmark-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .bookmark-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      transition: border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+
+    .bookmark-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+
+    .bookmark-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .bookmark-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .bookmark-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bookmark-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bookmark-del {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .bookmark-card:hover .bookmark-del {
+      opacity: 1;
+    }
+
+    /* Overview Quick Notes compact */
+    .quick-note-box {
+      min-height: 156px;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--text);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.2s ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(2px);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
+      width: 100%;
+      max-width: 460px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Footer */
+    .app-footer {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 8px 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-btn {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .footer-btn:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    /* Subtasks & Inline Edit */
+    .task-item, .wtask-item {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+
+    .task-main-row, .wtask-main-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .wtask-main-row {
+      gap: 8px;
+    }
+
+    .inline-edit-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .inline-edit-wrap {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .inline-edit-wrap .btn {
+      flex-shrink: 0;
+    }
+
+    .inline-edit-input {
+      flex: 1 1 0%;
+      width: 0;
+      min-width: 0;
+      padding: 4px 8px;
+      font-size: 13px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+    }
+
+    .subtask-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .subtask-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .subtask-pill.has-done {
+      border-color: #a7f3d0;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .task-item, .wtask-item, .day-card {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .subtask-panel {
+      margin-top: 8px;
+      padding-top: 8px;
+      padding-left: 24px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .wtask-item .subtask-panel {
+      padding-left: 2px;
+    }
+
+    .subtask-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      width: 100%;
+      min-width: 0;
+    }
+
+    .subtask-row .btn-icon {
+      flex-shrink: 0;
+    }
+
+    .subtask-row.done .subtask-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .subtask-check {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .subtask-row.done .subtask-check {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .subtask-text {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .subtask-add-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .subtask-add-input {
+      flex: 1 1 0%;
+      width: 0;
+      min-width: 0;
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .subtask-add-row .btn {
+      flex-shrink: 0;
+    }
+
+    .subtask-add-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.08);
+    }
+
+    /* Overview Weekly Strip */
+    .week-overview-strip {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .day-chip {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .day-chip:hover {
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+
+    .day-chip.is-today {
+      border-color: var(--q2-border);
+      background: #f8fbff;
+    }
+
+    .day-chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.08);
+    }
+
+    .day-chip-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .day-chip-date {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .day-chip-count {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .day-chip-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .day-chip-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .ov-weekly-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    /* Week Switcher & Spacious List */
+    .week-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .week-nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .week-label-current {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      padding: 0 6px;
+    }
+
+    .week-badge-current {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--q2-border);
+    }
+
+    .week-badge-history {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .week-list-spacious {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .week-list-spacious .wtask-item {
+      padding: 12px 14px;
+      background: var(--surface);
+    }
+
+    .week-list-spacious .wtask-item .subtask-panel {
+      padding-left: 24px;
+    }
+
+    .week-archive-group {
+      margin-bottom: 16px;
+    }
+
+    .week-archive-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Weekly View */
+    .week-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .week-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 200px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      min-width: 110px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 185px;
+    }
+
+    .day-card.is-today {
+      border-color: var(--q2-border);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.08);
+    }
+
+    .day-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      gap: 6px;
+    }
+
+    .day-card-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .day-card-date {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .today-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--q2-border);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .wtask-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .wtask-item:hover {
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+
+    .wtask-item.done {
+      opacity: 0.58;
+    }
+
+    .wtask-item.done .wtask-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .wtask-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .wtask-text {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .wtask-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .wtask-actions {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .push-today-btn {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+    }
+
+    .push-today-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .overview-grid { grid-template-columns: 1fr; }
+      .templates-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bookmark-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .week-overview-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .ov-weekly-list { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      .main-container { padding: 14px; }
+      .matrix-grid { grid-template-columns: 1fr; }
+      .notes-layout { grid-template-columns: 1fr; }
+      .templates-grid { grid-template-columns: 1fr; }
+      .bookmark-grid { grid-template-columns: 1fr; }
+      .week-grid { grid-template-columns: 1fr; }
+      .week-overview-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .header-inner { padding: 10px 14px; }
+      .nav-tab { padding: 6px 10px; font-size: 12.5px; }
+      .card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>个人工作台 <span class="status-pill" id="headerClock">--:--</span></h1>
+          <div class="date-sub">
+            <span id="headerDate">加载中...</span>
+            <span>·</span>
+            <span id="headerProgress">今日进度 0/0</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="工作台视图切换">
+        <button class="nav-tab active" data-view="overview" role="tab" aria-selected="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          总览
+        </button>
+        <button class="nav-tab" data-view="matrix" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="12" y1="3" x2="12" y2="21"></line><line x1="3" y1="12" x2="21" y2="12"></line></svg>
+          四象限
+        </button>
+        <button class="nav-tab" data-view="weekly" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          本周待办
+        </button>
+        <button class="nav-tab" data-view="notes" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+          速记与复盘
+        </button>
+        <button class="nav-tab" data-view="templates" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          模板与导航
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- Overview View -->
+    <section class="view-panel active" id="view-overview">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">本周待办数</div>
+          <div class="stat-value" id="statWeekTotal">0</div>
+          <div class="stat-hint" id="statWeekDoneSub">已完成 0 项 · 待办 0 项</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">本周待办完成率</div>
+          <div class="stat-value" id="statWeekPct">0%</div>
+          <div class="stat-hint" id="statWeekRangeHint">本周进度</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">今日待办数</div>
+          <div class="stat-value" id="statTodayTotal">0</div>
+          <div class="stat-hint" id="statTodaySub">已完成 0 项</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">今日待办完成率</div>
+          <div class="stat-value" id="statTodayPct">0%</div>
+          <div class="stat-hint" id="statQ1Hint">Q1 优先待办 0 项</div>
+        </div>
+      </div>
+
+      <!-- Overview Weekly Dimension Card -->
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="card-header" style="margin-bottom: 12px;">
+          <div>
+            <div class="card-title">周待办总览 <span class="status-pill" id="ovWeekRangePill">加载中...</span></div>
+            <div class="card-subtitle">按周自动归档并永久保留历史记录，不按周几拆分更清爽</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" id="ovGoWeeklyFull">管理全部历史周 →</button>
+          </div>
+        </div>
+
+        <div class="week-nav-bar">
+          <div class="week-nav-controls">
+            <button class="btn btn-ghost btn-sm" type="button" data-week-nav="prev">‹ 上一周</button>
+            <span class="week-label-current" id="ovWeekLabel">--</span>
+            <span class="week-badge-current" id="ovWeekBadge">本周</span>
+            <button class="btn btn-ghost btn-sm" type="button" data-week-nav="next">下一周 ›</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" data-week-nav="today">回到本周</button>
+        </div>
+
+        <form class="add-task-row" id="ovWeeklyAddForm" style="margin-bottom: 12px;">
+          <input class="input" type="text" id="ovWeeklyInput" placeholder="向当前查看的周添加待办，按 Enter 录入..." maxlength="120">
+          <select class="select" id="ovWeeklyQuad" aria-label="优先级">
+            <option value="q1">Q1 重要紧急</option>
+            <option value="q2" selected>Q2 重要不紧急</option>
+            <option value="q3">Q3 紧急不重要</option>
+            <option value="q4">Q4 不重要不紧急</option>
+          </select>
+          <button class="btn btn-primary" type="submit">添加周待办</button>
+        </form>
+
+        <div class="week-list-spacious" id="ovWeeklyList"></div>
+      </div>
+
+      <div class="overview-grid">
+        <div class="col-stack">
+          <!-- Today's Tasks -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">今日焦点待办</div>
+                <div class="card-subtitle">按四象限自动排序，点选即可切换状态</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-ghost btn-sm" id="btnGoWeekly">本周待办</button>
+                <button class="btn btn-ghost btn-sm" id="btnGoMatrix">查看四象限 →</button>
+              </div>
+            </div>
+
+            <form class="add-task-row" id="quickTaskForm">
+              <input class="input" type="text" id="quickTaskInput" placeholder="添加一项待办，按 Enter 快速录入..." maxlength="120">
+              <select class="select" id="quickTaskQuad" aria-label="选择象限">
+                <option value="q1">Q1 重要紧急</option>
+                <option value="q2" selected>Q2 重要不紧急</option>
+                <option value="q3">Q3 紧急不重要</option>
+                <option value="q4">Q4 不重要不紧急</option>
+              </select>
+              <button class="btn btn-primary" type="submit">添加</button>
+            </form>
+
+            <div class="filter-row" id="overviewFilters">
+              <button class="filter-pill active" data-filter="all">全部</button>
+              <button class="filter-pill" data-filter="active">未完成</button>
+              <button class="filter-pill" data-filter="q1">Q1 优先</button>
+              <button class="filter-pill" data-filter="done">已完成</button>
+            </div>
+
+            <div class="task-list" id="overviewTaskList"></div>
+          </div>
+
+          <!-- Quick Templates Bar -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">高频静态模板</div>
+                <div class="card-subtitle">一键复制，或直接填入今日复盘</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="btnGoTemplates">全部模板 →</button>
+            </div>
+            <div class="templates-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));" id="overviewTemplateList"></div>
+          </div>
+        </div>
+
+        <div class="col-stack">
+          <!-- Pomodoro Timer -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">专注番茄钟</div>
+                <div class="card-subtitle">保持节奏，单任务深度推进</div>
+              </div>
+              <span class="status-pill" id="pomoStatusPill">准备就绪</span>
+            </div>
+
+            <div class="pomo-box">
+              <div class="pomo-modes">
+                <button class="pomo-mode-btn active" data-mode="focus" data-min="25">专注 25m</button>
+                <button class="pomo-mode-btn" data-mode="short" data-min="5">短休 5m</button>
+                <button class="pomo-mode-btn" data-mode="long" data-min="15">长休 15m</button>
+              </div>
+
+              <div class="pomo-ring-wrap">
+                <svg class="pomo-ring-svg" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="#eef0f3" stroke-width="6"></circle>
+                  <circle id="pomoProgressRing" cx="60" cy="60" r="52" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round" stroke-dasharray="326.726" stroke-dashoffset="0"></circle>
+                </svg>
+                <div class="pomo-center">
+                  <div class="pomo-time" id="pomoTimeDisplay">25:00</div>
+                  <div class="pomo-label" id="pomoModeLabel">专注时段</div>
+                </div>
+              </div>
+
+              <div class="pomo-focus-task" id="pomoFocusTaskText">当前焦点：在待办列表点击「🎯」设为专注任务</div>
+
+              <div class="pomo-controls">
+                <button class="btn btn-primary" id="pomoStartBtn" style="min-width: 100px;">开始专注</button>
+                <button class="btn btn-ghost" id="pomoResetBtn">重置</button>
+                <button class="btn btn-ghost btn-icon" id="pomoSoundToggle" title="提示音开关" aria-label="提示音开关">
+                  <svg id="soundIconOn" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                  <svg id="soundIconOff" style="display:none" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Scratchpad -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">随手速记</div>
+                <div class="card-subtitle">随时记下灵感、临时事项或会议要点</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="btnGoNotes">展开 Markdown →</button>
+            </div>
+            <textarea class="textarea quick-note-box" id="overviewScratchpad" placeholder="支持随手记录，输入即自动保存..."></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px;">
+              <span class="card-subtitle" id="scratchpadSavedHint">已自动保存</span>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-ghost btn-sm" id="btnCopyScratchpad">复制内容</button>
+                <button class="btn btn-ghost btn-sm" id="btnClearScratchpad">清空</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Matrix View -->
+    <section class="view-panel" id="view-matrix">
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="card-header" style="margin-bottom: 10px;">
+          <div>
+            <div class="card-title">四象限待办矩阵</div>
+            <div class="card-subtitle">按重要与紧急程度分类，任务右侧下拉菜单可快速调整象限</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btnClearDone">清理已完成</button>
+        </div>
+        <form class="add-task-row" id="matrixTaskForm" style="margin-bottom: 0;">
+          <input class="input" type="text" id="matrixTaskInput" placeholder="新建任务并放入指定象限..." maxlength="120">
+          <select class="select" id="matrixTaskQuad" aria-label="任务象限">
+            <option value="q1">Q1 重要且紧急（立刻做）</option>
+            <option value="q2" selected>Q2 重要不紧急（计划做）</option>
+            <option value="q3">Q3 紧急不重要（授权/快做）</option>
+            <option value="q4">Q4 不重要不紧急（可延后）</option>
+          </select>
+          <button class="btn btn-primary" type="submit">添加任务</button>
+        </form>
+      </div>
+
+      <div class="matrix-grid">
+        <div class="quad-card quad-q1">
+          <div class="quad-header">
+            <div class="quad-title-group">
+              <span class="quad-dot"></span>
+              <div>
+                <div class="quad-title">重要且紧急</div>
+                <div class="quad-desc">立刻处理 · 核心截止事项</div>
+              </div>
+            </div>
+            <span class="quad-count" id="count-q1">0</span>
+          </div>
+          <div class="task-list" id="list-q1"></div>
+        </div>
+
+        <div class="quad-card quad-q2">
+          <div class="quad-header">
+            <div class="quad-title-group">
+              <span class="quad-dot"></span>
+              <div>
+                <div class="quad-title">重要不紧急</div>
+                <div class="quad-desc">计划推进 · 长期价值建设</div>
+              </div>
+            </div>
+            <span class="quad-count" id="count-q2">0</span>
+          </div>
+          <div class="task-list" id="list-q2"></div>
+        </div>
+
+        <div class="quad-card quad-q3">
+          <div class="quad-header">
+            <div class="quad-title-group">
+              <span class="quad-dot"></span>
+              <div>
+                <div class="quad-title">紧急不重要</div>
+                <div class="quad-desc">快速收尾 · 协作/常规事务</div>
+              </div>
+            </div>
+            <span class="quad-count" id="count-q3">0</span>
+          </div>
+          <div class="task-list" id="list-q3"></div>
+        </div>
+
+        <div class="quad-card quad-q4">
+          <div class="quad-header">
+            <div class="quad-title-group">
+              <span class="quad-dot"></span>
+              <div>
+                <div class="quad-title">不重要不紧急</div>
+                <div class="quad-desc">适时清理 · 碎片备忘</div>
+              </div>
+            </div>
+            <span class="quad-count" id="count-q4">0</span>
+          </div>
+          <div class="task-list" id="list-q4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Weekly View -->
+    <section class="view-panel" id="view-weekly">
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="week-banner">
+          <div>
+            <div class="card-title">周待办与历史归档 <span class="status-pill" id="weekRangePill">加载中...</span></div>
+            <div class="card-subtitle">所有周待办都会按周永久保存在本地，切换周次即可查看历史或提前规划下周</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div class="week-progress-wrap">
+              <div class="progress-track"><div class="progress-fill" id="weekProgressFill" style="width:0%"></div></div>
+              <span class="card-subtitle" id="weekProgressText" style="white-space:nowrap; font-weight:600; color:var(--text);">0/0 (0%)</span>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btnClearWeeklyDone">清理本页已完成</button>
+          </div>
+        </div>
+
+        <div class="week-nav-bar">
+          <div class="week-nav-controls">
+            <button class="btn btn-ghost btn-sm" type="button" data-week-nav="prev">‹ 上一周</button>
+            <span class="week-label-current" id="weeklyViewLabel">--</span>
+            <span class="week-badge-current" id="weeklyViewBadge">本周</span>
+            <button class="btn btn-ghost btn-sm" type="button" data-week-nav="next">下一周 ›</button>
+          </div>
+          <div class="week-nav-controls">
+            <select class="select" id="weekJumpSelect" aria-label="跳转历史周" style="width:auto; padding:4px 8px; font-size:12px;"></select>
+            <button class="btn btn-ghost btn-sm" type="button" data-week-nav="today">回到本周</button>
+          </div>
+        </div>
+
+        <form class="add-task-row" id="weeklyTaskForm" style="margin-bottom: 10px;">
+          <input class="input" type="text" id="weeklyTaskInput" placeholder="添加一项待办到当前查看的周，按 Enter 录入..." maxlength="120">
+          <select class="select" id="weeklyTaskQuad" aria-label="优先级">
+            <option value="q1">Q1 重要紧急</option>
+            <option value="q2" selected>Q2 重要不紧急</option>
+            <option value="q3">Q3 紧急不重要</option>
+            <option value="q4">Q4 不重要不紧急</option>
+          </select>
+          <button class="btn btn-primary" type="submit">添加本周项</button>
+        </form>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div class="filter-row" id="weeklyFilters" style="margin-bottom: 0;">
+            <button class="filter-pill active" data-wfilter="all">全部</button>
+            <button class="filter-pill" data-wfilter="active">未完成</button>
+            <button class="filter-pill" data-wfilter="done">已完成</button>
+            <button class="filter-pill" data-wfilter="q1">Q1 优先</button>
+            <button class="filter-pill" data-wfilter="history">全部历史周</button>
+          </div>
+          <input class="input" type="search" id="weeklySearchInput" placeholder="搜索所有待办或子事项..." style="max-width:240px; padding:5px 10px; font-size:12.5px;">
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="weekGrid"></div>
+      </div>
+    </section>
+
+    <!-- Notes & Daily Review View -->
+    <section class="view-panel" id="view-notes">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">速记与每日复盘（Markdown）</div>
+            <div class="card-subtitle">左侧编辑 Markdown，右侧实时预览，内容自动保存至本地</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" id="btnCopyNoteMd">复制全文</button>
+            <button class="btn btn-ghost btn-sm" id="btnDownloadNoteMd">导出 .md</button>
+          </div>
+        </div>
+
+        <div class="note-tabs" id="noteTabs">
+          <button class="note-tab active" data-note="scratch">随手速记</button>
+          <button class="note-tab" data-note="review">今日复盘</button>
+          <button class="note-tab" data-note="weekly">本周工作日志</button>
+        </div>
+
+        <div class="md-toolbar">
+          <div class="md-insert-bar">
+            <button class="btn btn-ghost btn-sm" data-md="## ">H2 标题</button>
+            <button class="btn btn-ghost btn-sm" data-md="- [ ] ">待办项</button>
+            <button class="btn btn-ghost btn-sm" data-md="- ">列表</button>
+            <button class="btn btn-ghost btn-sm" data-md="**重点**">加粗</button>
+            <button class="btn btn-ghost btn-sm" data-md="> ">引用</button>
+            <button class="btn btn-ghost btn-sm" data-md="\n---\n">分隔线</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btnInsertReviewTpl">插入今日复盘骨架</button>
+        </div>
+
+        <div class="notes-layout">
+          <textarea class="textarea md-editor" id="mdEditor" placeholder="在这里使用 Markdown 记录..."></textarea>
+          <div class="md-preview" id="mdPreview"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Templates & Bookmarks View -->
+    <section class="view-panel" id="view-templates">
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">常用文本模板</div>
+            <div class="card-subtitle">轻量静态模板，一键复制即可粘贴到邮件、群聊或复盘笔记中使用</div>
+          </div>
+          <div class="filter-row" style="margin-bottom: 0;" id="templateCatFilters">
+            <button class="filter-pill active" data-cat="all">全部</button>
+            <button class="filter-pill" data-cat="汇报">汇报</button>
+            <button class="filter-pill" data-cat="会议">会议</button>
+            <button class="filter-pill" data-cat="复盘">复盘</button>
+            <button class="filter-pill" data-cat="沟通">沟通</button>
+          </div>
+        </div>
+        <div class="templates-grid" id="fullTemplateList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">轻量网址导航</div>
+            <div class="card-subtitle">聚合常用办公入口，支持自定义添加或移除</div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnOpenBookmarkModal">+ 添加快捷入口</button>
+        </div>
+        <div class="bookmark-grid" id="bookmarkGrid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <div>数据仅保存在你的浏览器本地（单文件离线可用），无需登录或后端服务。</div>
+    <div class="footer-links">
+      <button class="footer-btn" id="btnExportBackup">导出备份 (JSON)</button>
+      <button class="footer-btn" id="btnImportBackupTrigger">导入备份</button>
+      <input type="file" id="importBackupFile" accept=".json" style="display:none">
+      <button class="footer-btn" id="btnResetDemo">恢复示例数据</button>
+    </div>
+  </footer>
+
+  <!-- Bookmark Modal -->
+  <div class="modal-backdrop" id="bookmarkModal" role="dialog" aria-modal="true" aria-labelledby="bookmarkModalTitle">
+    <div class="modal">
+      <div class="modal-title" id="bookmarkModalTitle">添加快捷导航</div>
+      <div class="form-group">
+        <label class="form-label" for="bmName">名称</label>
+        <input class="input" id="bmName" type="text" placeholder="例如：团队知识库" maxlength="24">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="bmUrl">网址 (URL)</label>
+        <input class="input" id="bmUrl" type="url" placeholder="https://example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="bmDesc">简短说明</label>
+        <input class="input" id="bmDesc" type="text" placeholder="例如：规范文档与周报汇总" maxlength="32">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="bmIcon">图标 (Emoji)</label>
+        <input class="input" id="bmIcon" type="text" value="🔗" maxlength="4">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="btnCancelBookmark">取消</button>
+        <button class="btn btn-primary" id="btnSaveBookmark">保存入口</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width: 380px;">
+      <div class="modal-title" id="confirmTitle">确认操作</div>
+      <div style="font-size: 13px; color: var(--text-secondary);" id="confirmDesc">确定要执行此操作吗？</div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="btnConfirmCancel">取消</button>
+        <button class="btn btn-primary" id="btnConfirmOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'minimal_personal_workbench_v1';
+
+      var WEEK_DAYS = [
+        { key: 'flex', label: '本周弹性', short: '弹性', offset: null },
+        { key: 'mon', label: '周一', short: '周一', offset: 0 },
+        { key: 'tue', label: '周二', short: '周二', offset: 1 },
+        { key: 'wed', label: '周三', short: '周三', offset: 2 },
+        { key: 'thu', label: '周四', short: '周四', offset: 3 },
+        { key: 'fri', label: '周五', short: '周五', offset: 4 },
+        { key: 'sat', label: '周六', short: '周六', offset: 5 },
+        { key: 'sun', label: '周日', short: '周日', offset: 6 }
+      ];
+
+      function getCurrentWeekMonday() {
+        var now = new Date();
+        var day = now.getDay();
+        var diff = day === 0 ? -6 : 1 - day;
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+      }
+
+      function getTodayDayKey() {
+        var map = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+        return map[new Date().getDay()];
+      }
+
+      function formatMonthDay(date) {
+        return (date.getMonth() + 1) + '/' + date.getDate();
+      }
+
+      function toIsoDate(date) {
+        return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+      }
+
+      function getCurrentWeekKey() {
+        return toIsoDate(getCurrentWeekMonday());
+      }
+
+      function parseWeekKey(weekKey) {
+        var parts = String(weekKey || getCurrentWeekKey()).split('-');
+        return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      }
+
+      function shiftWeekKey(weekKey, deltaWeeks) {
+        var mon = parseWeekKey(weekKey);
+        return toIsoDate(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + deltaWeeks * 7));
+      }
+
+      function formatWeekRange(weekKey, withYear) {
+        var mon = parseWeekKey(weekKey);
+        var sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+        if (withYear) {
+          return mon.getFullYear() + '/' + (mon.getMonth() + 1) + '/' + mon.getDate() + ' - ' +
+            sun.getFullYear() + '/' + (sun.getMonth() + 1) + '/' + sun.getDate();
+        }
+        return (mon.getMonth() + 1) + '月' + mon.getDate() + '日 - ' + (sun.getMonth() + 1) + '月' + sun.getDate() + '日';
+      }
+
+      function getWeekRelationLabel(weekKey) {
+        var cur = getCurrentWeekKey();
+        if (weekKey === cur) return '本周';
+        var diffDays = Math.round((parseWeekKey(weekKey) - parseWeekKey(cur)) / 86400000);
+        var diffWeeks = Math.round(diffDays / 7);
+        if (diffWeeks === -1) return '上周';
+        if (diffWeeks === 1) return '下周';
+        return diffWeeks < 0 ? (Math.abs(diffWeeks) + '周前') : (diffWeeks + '周后');
+      }
+
+      var QUAD_META = {
+        q1: { label: 'Q1 重要紧急', short: '重要紧急', cls: 'tag-q1' },
+        q2: { label: 'Q2 重要不紧急', short: '重要不紧急', cls: 'tag-q2' },
+        q3: { label: 'Q3 紧急不重要', short: '紧急不重要', cls: 'tag-q3' },
+        q4: { label: 'Q4 不重要不紧急', short: '不重要不紧急', cls: 'tag-q4' }
+      };
+
+      var STATIC_TEMPLATES = [
+        {
+          id: 'tpl-daily',
+          title: '简洁工作日报',
+          category: '汇报',
+          content: '## 今日完成\n1. [核心事项]：\n2. [常规事项]：\n\n## 进行中 / 明日计划\n- [ ] \n- [ ] \n\n## 风险与需协调\n- 暂无 / 需要确认：'
+        },
+        {
+          id: 'tpl-weekly',
+          title: '周报汇总框架',
+          category: '汇报',
+          content: '## 本周关键结果\n1. **目标推进**：\n2. **数据与产出**：\n3. **问题复盘与改善**：\n\n## 下周重点计划\n- [ ] 优先级 1：\n- [ ] 优先级 2：\n- [ ] 协同事项：'
+        },
+        {
+          id: 'tpl-meeting',
+          title: '会议纪要模板',
+          category: '会议',
+          content: '## 会议纪要\n- **主题**：\n- **时间 / 参会人**：\n\n### 核心结论\n1. \n2. \n\n### 待办行动项\n- [ ] @负责人 — 具体事项（截止时间：）'
+        },
+        {
+          id: 'tpl-review',
+          title: '每日三行复盘 (KPT)',
+          category: '复盘',
+          content: '## 今日复盘\n### Keep（做得好，继续保持）\n- \n\n### Problem（卡点或不足）\n- \n\n### Try（明天一个小改进）\n- '
+        },
+        {
+          id: 'tpl-handoff',
+          title: '事项交接 / 同步消息',
+          category: '沟通',
+          content: 'Hi，同步一下【事项名称】当前进展：\n- **当前状态**：\n- **已完成部分**：\n- **待处理 / 需你协助**：\n- **期望时间节点**：\n\n有问题随时沟通，辛苦啦！'
+        },
+        {
+          id: 'tpl-issue',
+          title: '问题排查与跟进',
+          category: '沟通',
+          content: '## 问题记录\n- **现象描述**：\n- **影响范围**：\n- **发生时间**：\n- **初步原因**：\n- **临时处理方案**：\n- **后续根治动作**：'
+        }
+      ];
+
+      function getTodayStr() {
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function getDefaultState() {
+        return {
+          tasks: [
+            {
+              id: 't1',
+              text: '梳理今日重点事项，确定上午 1 个核心突破口',
+              quad: 'q1',
+              done: false,
+              subtasks: [
+                { id: 'st1', text: '核对昨日遗留项', done: true },
+                { id: 'st2', text: '排定上午 2 小时专注时段', done: false }
+              ]
+            },
+            { id: 't2', text: '核对本周数据并准备周报/汇报要点', quad: 'q2', done: false, subtasks: [] },
+            { id: 't3', text: '集中回复日常消息与待确认审批', quad: 'q3', done: true, subtasks: [] },
+            { id: 't4', text: '整理常用文档书签与本周工作复盘', quad: 'q2', done: false, subtasks: [] },
+            { id: 't5', text: '清理桌面临时文件与过期待办', quad: 'q4', done: false, subtasks: [] }
+          ],
+          notes: {
+            scratch: '# 随手速记\n\n- 随时记下突发想法、临时数字或待查问题\n- 切换到顶部「速记与复盘」可开启 Markdown 双栏实时预览\n',
+            review: '## 今日复盘（' + getTodayStr() + '）\n\n### 今日最满意的一件事\n- \n\n### 卡点与消耗精力之处\n- \n\n### 明天只做最重要的 3 件事\n- [ ] \n- [ ] \n- [ ] \n',
+            weekly: '## 本周工作日志\n\n### 周一\n- \n\n### 周二\n- \n\n### 周三\n- \n\n### 周四\n- \n\n### 周五\n- \n'
+          },
+          weeklyTasks: [
+            {
+              id: 'w1',
+              weekKey: getCurrentWeekKey(),
+              text: '拆解本周 3 个核心业务目标并排定节奏',
+              quad: 'q1',
+              done: true,
+              subtasks: [
+                { id: 'ws1', text: '确认本周最高优先级交付物', done: true },
+                { id: 'ws2', text: '对齐协同人时间节点', done: true }
+              ]
+            },
+            {
+              id: 'w2',
+              weekKey: getCurrentWeekKey(),
+              text: '核对本周关键数据，准备阶段汇报材料',
+              quad: 'q2',
+              done: false,
+              subtasks: [
+                { id: 'ws3', text: '拉取并核对原始明细', done: false },
+                { id: 'ws4', text: '提炼 3 条核心结论', done: false }
+              ]
+            },
+            { id: 'w3', weekKey: getCurrentWeekKey(), text: '梳理流程痛点与可复用的工作模板', quad: 'q2', done: false, subtasks: [] },
+            { id: 'w4', weekKey: getCurrentWeekKey(), text: '完成本周 KPT 复盘并整理下周待办', quad: 'q2', done: false, subtasks: [] }
+          ],
+          bookmarks: [
+            { id: 'b1', name: 'Google 搜索', url: 'https://www.google.com', desc: '资料检索与查询', icon: '🔎' },
+            { id: 'b2', name: '腾讯文档', url: 'https://docs.qq.com', desc: '在线文档与表格协作', icon: '📄' },
+            { id: 'b3', name: '飞书工作台', url: 'https://www.feishu.cn', desc: '消息、日历与知识库', icon: '💬' },
+            { id: 'b4', name: 'Markdown 语法速查', url: 'https://markdown.com.cn', desc: '常用排版参考', icon: '✍️' }
+          ],
+          pomo: {
+            date: getTodayStr(),
+            count: 0,
+            minutes: 0,
+            focusTaskId: 't1',
+            soundOn: true
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return getDefaultState();
+          var def = getDefaultState();
+          return {
+            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : def.tasks,
+            notes: parsed.notes && typeof parsed.notes === 'object' ? Object.assign({}, def.notes, parsed.notes) : def.notes,
+            weeklyTasks: Array.isArray(parsed.weeklyTasks) ? parsed.weeklyTasks : def.weeklyTasks,
+            bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : def.bookmarks,
+            pomo: parsed.pomo && typeof parsed.pomo === 'object' ? Object.assign({}, def.pomo, parsed.pomo) : def.pomo
+          };
+        } catch (e) {
+          return getDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota or sandbox restriction errors
+        }
+      }
+
+      var state = loadState();
+      // Auto-migrate legacy weeklyTasks without weekKey so existing data is never lost
+      var currentWeekInit = getCurrentWeekKey();
+      var migrated = false;
+      (state.weeklyTasks || []).forEach(function (wt) {
+        if (!wt.weekKey) {
+          wt.weekKey = currentWeekInit;
+          migrated = true;
+        }
+      });
+      if (migrated) saveState();
+      // Reset daily pomodoro count if date rolled over
+      if (state.pomo.date !== getTodayStr()) {
+        state.pomo.date = getTodayStr();
+        state.pomo.count = 0;
+        state.pomo.minutes = 0;
+        saveState();
+      }
+
+      var ui = {
+        view: 'overview',
+        overviewFilter: 'all',
+        weeklyFilter: 'all',
+        activeWeekKey: getCurrentWeekKey(),
+        weeklySearch: '',
+        editingKey: null,
+        editingSubKey: null,
+        openSubtasks: {},
+        activeNote: 'scratch',
+        templateCat: 'all'
+      };
+
+      // Timer runtime state
+      var timer = {
+        mode: 'focus',
+        totalSec: 25 * 60,
+        leftSec: 25 * 60,
+        running: false,
+        intervalId: null
+      };
+
+      var confirmCallback = null;
+
+      // Utility: safe HTML escaping
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        var container = document.getElementById('toastContainer');
+        var el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 220);
+        }, 2200);
+      }
+
+      function copyText(text, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(okMsg || '已复制到剪贴板');
+          }).catch(function () {
+            fallbackCopy(text, okMsg);
+          });
+        } else {
+          fallbackCopy(text, okMsg);
+        }
+      }
+
+      function fallbackCopy(text, okMsg) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(okMsg || '已复制到剪贴板');
+        } catch (e) {
+          showToast('复制失败，请手动选中文本');
+        }
+      }
+
+      function openConfirm(title, desc, onOk) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmDesc').textContent = desc;
+        confirmCallback = onOk;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.remove('open');
+        confirmCallback = null;
+      }
+
+      function playChime() {
+        if (!state.pomo.soundOn) return;
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          var ctx = new AudioCtx();
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.18);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.56);
+        } catch (e) {
+          // Ignore audio errors
+        }
+      }
+
+      // Clock
+      function updateClock() {
+        var now = new Date();
+        var weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        var h = String(now.getHours()).padStart(2, '0');
+        var m = String(now.getMinutes()).padStart(2, '0');
+        var dateStr = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 ' + weekNames[now.getDay()];
+        document.getElementById('headerClock').textContent = h + ':' + m;
+        document.getElementById('headerDate').textContent = dateStr;
+      }
+
+      // Simple Markdown renderer
+      function renderMarkdown(raw) {
+        var src = String(raw || '');
+        if (!src.trim()) {
+          return '<p style="color:var(--text-muted)">暂无内容，开始在左侧输入即可实时预览...</p>';
+        }
+        var lines = src.replace(/\r\n/g, '\n').split('\n');
+        var html = [];
+        var inUl = false;
+        var inOl = false;
+        var inCode = false;
+        var codeBuf = [];
+
+        function closeLists() {
+          if (inUl) { html.push('</ul>'); inUl = false; }
+          if (inOl) { html.push('</ol>'); inOl = false; }
+        }
+
+        function inlineFmt(text) {
+          var s = esc(text);
+          s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+          s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+          s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+          return s;
+        }
+
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i];
+          if (/^```/.test(line.trim())) {
+            if (!inCode) {
+              closeLists();
+              inCode = true;
+              codeBuf = [];
+            } else {
+              html.push('<pre><code>' + esc(codeBuf.join('\n')) + '</code></pre>');
+              inCode = false;
+            }
+            continue;
+          }
+          if (inCode) {
+            codeBuf.push(line);
+            continue;
+          }
+          var trimmed = line.trim();
+          if (!trimmed) {
+            closeLists();
+            continue;
+          }
+          if (/^---+$/.test(trimmed)) {
+            closeLists();
+            html.push('<hr>');
+            continue;
+          }
+          if (/^###\s+/.test(trimmed)) {
+            closeLists();
+            html.push('<h3>' + inlineFmt(trimmed.replace(/^###\s+/, '')) + '</h3>');
+            continue;
+          }
+          if (/^##\s+/.test(trimmed)) {
+            closeLists();
+            html.push('<h2>' + inlineFmt(trimmed.replace(/^##\s+/, '')) + '</h2>');
+            continue;
+          }
+          if (/^#\s+/.test(trimmed)) {
+            closeLists();
+            html.push('<h1>' + inlineFmt(trimmed.replace(/^#\s+/, '')) + '</h1>');
+            continue;
+          }
+          if (/^>\s?/.test(trimmed)) {
+            closeLists();
+            html.push('<blockquote>' + inlineFmt(trimmed.replace(/^>\s?/, '')) + '</blockquote>');
+            continue;
+          }
+          if (/^[-*]\s+\[( |x|X)\]\s+/.test(trimmed)) {
+            if (inOl) { html.push('</ol>'); inOl = false; }
+            if (!inUl) { html.push('<ul>'); inUl = true; }
+            var checked = /^[-*]\s+\[(x|X)\]/.test(trimmed);
+            var itemText = trimmed.replace(/^[-*]\s+\[( |x|X)\]\s+/, '');
+            html.push('<li class="md-check"><span>' + (checked ? '✅' : '⬜') + '</span><span' + (checked ? ' style="text-decoration:line-through;color:var(--text-muted)"' : '') + '>' + inlineFmt(itemText) + '</span></li>');
+            continue;
+          }
+          if (/^[-*]\s+/.test(trimmed)) {
+            if (inOl) { html.push('</ol>'); inOl = false; }
+            if (!inUl) { html.push('<ul>'); inUl = true; }
+            html.push('<li>' + inlineFmt(trimmed.replace(/^[-*]\s+/, '')) + '</li>');
+            continue;
+          }
+          if (/^\d+\.\s+/.test(trimmed)) {
+            if (inUl) { html.push('</ul>'); inUl = false; }
+            if (!inOl) { html.push('<ol>'); inOl = true; }
+            html.push('<li>' + inlineFmt(trimmed.replace(/^\d+\.\s+/, '')) + '</li>');
+            continue;
+          }
+          closeLists();
+          html.push('<p>' + inlineFmt(trimmed) + '</p>');
+        }
+        if (inCode) {
+          html.push('<pre><code>' + esc(codeBuf.join('\n')) + '</code></pre>');
+        }
+        closeLists();
+        return html.join('');
+      }
+
+      function ensureSubtasks(task) {
+        if (!Array.isArray(task.subtasks)) task.subtasks = [];
+        return task.subtasks;
+      }
+
+      function subtaskBadgeHtml(task, keyPrefix, id) {
+        var subs = ensureSubtasks(task);
+        var doneCount = subs.filter(function (s) { return s.done; }).length;
+        var hasAllDone = subs.length > 0 && doneCount === subs.length;
+        var label = subs.length ? ('子项 ' + doneCount + '/' + subs.length) : '+ 拆解';
+        return '<button class="subtask-pill' + (hasAllDone ? ' has-done' : '') + '" data-sub-toggle="' + esc(keyPrefix + ':' + id) + '" title="展开或收起子事项">' + esc(label) + '</button>';
+      }
+
+      function subtaskPanelHtml(task, keyPrefix, id) {
+        var key = keyPrefix + ':' + id;
+        if (!ui.openSubtasks[key]) return '';
+        var subs = ensureSubtasks(task);
+        var rowsHtml = subs.map(function (s) {
+          var subKey = key + '::' + s.id;
+          var isSubEditing = ui.editingSubKey === subKey;
+          if (isSubEditing) {
+            return (
+              '<div class="subtask-row" data-sub-parent="' + esc(key) + '" data-sub-id="' + esc(s.id) + '">' +
+                '<div class="inline-edit-wrap" style="gap:4px;">' +
+                  '<input class="inline-edit-input" type="text" data-sub-edit-input="' + esc(subKey) + '" value="' + esc(s.text) + '" maxlength="100" style="padding:3px 6px;font-size:12px;">' +
+                  '<button class="btn btn-primary btn-sm" type="button" data-sub-edit-save="' + esc(subKey) + '" style="padding:2px 6px;font-size:11px;">保存</button>' +
+                  '<button class="btn btn-ghost btn-sm" type="button" data-sub-edit-cancel="1" style="padding:2px 6px;font-size:11px;">取消</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }
+          return (
+            '<div class="subtask-row' + (s.done ? ' done' : '') + '" data-sub-parent="' + esc(key) + '" data-sub-id="' + esc(s.id) + '">' +
+              '<button class="subtask-check" data-sub-action="toggle" aria-label="切换子项完成">' +
+                (s.done ? '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : '') +
+              '</button>' +
+              '<span class="subtask-text" data-sub-action="edit" title="点击编辑子项" style="cursor:text;">' + esc(s.text) + '</span>' +
+              '<button class="btn-icon" data-sub-action="edit" title="编辑子项" aria-label="编辑子项" style="width:19px;height:19px;">' +
+                '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>' +
+              '</button>' +
+              '<button class="btn-icon" data-sub-action="delete" title="删除子项" aria-label="删除子项" style="width:19px;height:19px;">' +
+                '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>' +
+              '</button>' +
+            '</div>'
+          );
+        }).join('');
+
+        return (
+          '<div class="subtask-panel" data-sub-panel="' + esc(key) + '">' +
+            rowsHtml +
+            '<div class="subtask-add-row">' +
+              '<input class="subtask-add-input" type="text" data-sub-input="' + esc(key) + '" placeholder="拆解一个小事项，按 Enter 添加..." maxlength="100">' +
+              '<button class="btn btn-ghost btn-sm" type="button" data-sub-add="' + esc(key) + '" style="padding:3px 9px;font-size:11.5px;">添加</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // Render task item HTML
+      function taskItemHtml(t, compact) {
+        var meta = QUAD_META[t.quad] || QUAD_META.q2;
+        var isFocus = state.pomo.focusTaskId === t.id;
+        var editKey = 'd:' + t.id;
+        var isEditing = ui.editingKey === editKey;
+        var bodyContent = isEditing
+          ? '<div class="inline-edit-wrap">' +
+              '<input class="inline-edit-input" type="text" data-edit-input="' + esc(editKey) + '" value="' + esc(t.text) + '" maxlength="120">' +
+              '<button class="btn btn-primary btn-sm" data-edit-save="' + esc(editKey) + '" style="padding:3px 8px;font-size:11.5px;">保存</button>' +
+              '<button class="btn btn-ghost btn-sm" data-edit-cancel="1" style="padding:3px 8px;font-size:11.5px;">取消</button>' +
+            '</div>'
+          : '<div class="task-text" data-action="edit" title="点击右侧编辑或修改" style="cursor:text;">' + esc(t.text) + '</div>';
+
+        return (
+          '<div class="task-item' + (t.done ? ' done' : '') + '" data-id="' + esc(t.id) + '">' +
+            '<div class="task-main-row">' +
+              '<button class="check-btn" data-action="toggle" title="切换完成状态" aria-label="切换完成状态">' +
+                (t.done ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : '') +
+              '</button>' +
+              '<div class="task-body">' +
+                bodyContent +
+                '<div class="task-meta">' +
+                  '<span class="tag ' + meta.cls + '">' + esc(compact ? meta.short : meta.label) + '</span>' +
+                  (isFocus && !t.done ? '<span class="tag" style="background:#f4f4f5;color:#18181b;border-color:#d4d4d8;">🎯 当前专注</span>' : '') +
+                  subtaskBadgeHtml(t, 'd', t.id) +
+                '</div>' +
+              '</div>' +
+              '<div class="task-actions">' +
+                '<button class="btn-icon" data-action="edit" title="编辑待办" aria-label="编辑待办">' +
+                  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>' +
+                '</button>' +
+                '<button class="btn-icon" data-action="focus" title="设为番茄钟专注任务" aria-label="设为专注任务" style="font-size:13px;">🎯</button>' +
+                '<select class="mini-select" data-action="move" aria-label="调整象限">' +
+                  '<option value="q1"' + (t.quad === 'q1' ? ' selected' : '') + '>Q1</option>' +
+                  '<option value="q2"' + (t.quad === 'q2' ? ' selected' : '') + '>Q2</option>' +
+                  '<option value="q3"' + (t.quad === 'q3' ? ' selected' : '') + '>Q3</option>' +
+                  '<option value="q4"' + (t.quad === 'q4' ? ' selected' : '') + '>Q4</option>' +
+                '</select>' +
+                '<button class="btn-icon" data-action="delete" title="删除任务" aria-label="删除任务">' +
+                  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>' +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+            subtaskPanelHtml(t, 'd', t.id) +
+          '</div>'
+        );
+      }
+
+      // Render stats (to-do focused only)
+      function renderStats() {
+        var todayTotal = state.tasks.length;
+        var todayDone = state.tasks.filter(function (t) { return t.done; }).length;
+        var todayPct = todayTotal > 0 ? Math.round((todayDone / todayTotal) * 100) : 0;
+        var q1Open = state.tasks.filter(function (t) { return t.quad === 'q1' && !t.done; }).length;
+
+        var curWk = getCurrentWeekKey();
+        var weekList = (state.weeklyTasks || []).filter(function (t) { return (t.weekKey || curWk) === curWk; });
+        var weekTotal = weekList.length;
+        var weekDone = weekList.filter(function (t) { return t.done; }).length;
+        var weekOpen = weekTotal - weekDone;
+        var weekPct = weekTotal > 0 ? Math.round((weekDone / weekTotal) * 100) : 0;
+        var rangeText = formatWeekRange(curWk, false);
+
+        document.getElementById('headerProgress').textContent = '本周 ' + weekDone + '/' + weekTotal + ' · 今日 ' + todayDone + '/' + todayTotal;
+        document.getElementById('statWeekTotal').textContent = weekTotal;
+        document.getElementById('statWeekDoneSub').textContent = '已完成 ' + weekDone + ' 项 · 待办 ' + weekOpen + ' 项';
+        document.getElementById('statWeekPct').textContent = weekPct + '%';
+        document.getElementById('statWeekRangeHint').textContent = rangeText + ' 完成进度';
+        document.getElementById('statTodayTotal').textContent = todayTotal;
+        document.getElementById('statTodaySub').textContent = '已完成 ' + todayDone + ' 项 · 待办 ' + (todayTotal - todayDone) + ' 项';
+        document.getElementById('statTodayPct').textContent = todayPct + '%';
+        document.getElementById('statQ1Hint').textContent = 'Q1 优先未完成 ' + q1Open + ' 项';
+      }
+
+      function sortTasks(list) {
+        var order = { q1: 1, q2: 2, q3: 3, q4: 4 };
+        return list.slice().sort(function (a, b) {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          return (order[a.quad] || 9) - (order[b.quad] || 9);
+        });
+      }
+
+      function renderOverviewTasks() {
+        var filtered = state.tasks.filter(function (t) {
+          if (ui.overviewFilter === 'active') return !t.done;
+          if (ui.overviewFilter === 'done') return t.done;
+          if (ui.overviewFilter === 'q1') return t.quad === 'q1' && !t.done;
+          return true;
+        });
+        var sorted = sortTasks(filtered);
+        var el = document.getElementById('overviewTaskList');
+        if (!sorted.length) {
+          el.innerHTML = '<div class="empty-state">当前筛选下暂无待办，轻松一下或添加新任务吧。</div>';
+          return;
+        }
+        el.innerHTML = sorted.map(function (t) { return taskItemHtml(t, false); }).join('');
+      }
+
+      function renderMatrix() {
+        ['q1', 'q2', 'q3', 'q4'].forEach(function (q) {
+          var items = sortTasks(state.tasks.filter(function (t) { return t.quad === q; }));
+          document.getElementById('count-' + q).textContent = items.length;
+          var container = document.getElementById('list-' + q);
+          if (!items.length) {
+            container.innerHTML = '<div class="empty-state" style="padding:18px 10px;">暂无事项</div>';
+          } else {
+            container.innerHTML = items.map(function (t) { return taskItemHtml(t, true); }).join('');
+          }
+        });
+      }
+
+      function renderNotes() {
+        var text = state.notes[ui.activeNote] || '';
+        document.getElementById('mdEditor').value = text;
+        document.getElementById('mdPreview').innerHTML = renderMarkdown(text);
+        var overviewBox = document.getElementById('overviewScratchpad');
+        if (document.activeElement !== overviewBox) {
+          overviewBox.value = state.notes.scratch || '';
+        }
+        var tabs = document.querySelectorAll('#noteTabs .note-tab');
+        tabs.forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.note === ui.activeNote);
+        });
+      }
+
+      function templateCardHtml(tpl, compact) {
+        return (
+          '<div class="template-card" data-tpl-id="' + esc(tpl.id) + '">' +
+            '<div class="template-head">' +
+              '<div class="template-title">' + esc(tpl.title) + '</div>' +
+              '<span class="template-cat">' + esc(tpl.category) + '</span>' +
+            '</div>' +
+            (compact ? '' : '<div class="template-preview">' + esc(tpl.content) + '</div>') +
+            '<div class="template-actions">' +
+              '<button class="btn btn-primary btn-sm" data-tpl-action="copy">复制模板</button>' +
+              '<button class="btn btn-ghost btn-sm" data-tpl-action="insert">填入复盘</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderTemplates() {
+        document.getElementById('overviewTemplateList').innerHTML =
+          STATIC_TEMPLATES.slice(0, 4).map(function (t) { return templateCardHtml(t, true); }).join('');
+
+        var filtered = STATIC_TEMPLATES.filter(function (t) {
+          return ui.templateCat === 'all' || t.category === ui.templateCat;
+        });
+        document.getElementById('fullTemplateList').innerHTML =
+          filtered.map(function (t) { return templateCardHtml(t, false); }).join('');
+      }
+
+      function renderBookmarks() {
+        var grid = document.getElementById('bookmarkGrid');
+        if (!state.bookmarks.length) {
+          grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">还没有导航入口，点击右上角「添加快捷入口」吧。</div>';
+          return;
+        }
+        grid.innerHTML = state.bookmarks.map(function (bm) {
+          return (
+            '<div class="bookmark-card" data-bm-id="' + esc(bm.id) + '">' +
+              '<a href="' + esc(bm.url) + '" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">' +
+                '<div class="bookmark-icon">' + esc(bm.icon || '🔗') + '</div>' +
+                '<div class="bookmark-info">' +
+                  '<div class="bookmark-name">' + esc(bm.name) + '</div>' +
+                  '<div class="bookmark-desc">' + esc(bm.desc || bm.url) + '</div>' +
+                '</div>' +
+              '</a>' +
+              '<button class="btn-icon bookmark-del" data-bm-action="delete" title="移除入口" aria-label="移除入口">' +
+                '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>' +
+              '</button>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderPomo() {
+        var min = String(Math.floor(timer.leftSec / 60)).padStart(2, '0');
+        var sec = String(timer.leftSec % 60).padStart(2, '0');
+        document.getElementById('pomoTimeDisplay').textContent = min + ':' + sec;
+
+        var modeNames = { focus: '专注时段', short: '短休息', long: '长休息' };
+        document.getElementById('pomoModeLabel').textContent = modeNames[timer.mode] || '专注时段';
+
+        var ring = document.getElementById('pomoProgressRing');
+        var circumference = 326.726;
+        var ratio = timer.totalSec > 0 ? (timer.leftSec / timer.totalSec) : 0;
+        ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+        ring.style.stroke = timer.mode === 'focus' ? '#2563eb' : '#059669';
+
+        document.getElementById('pomoStartBtn').textContent = timer.running ? '暂停' : (timer.leftSec < timer.totalSec ? '继续' : '开始专注');
+        document.getElementById('pomoStatusPill').textContent = timer.running ? '进行中' : '准备就绪';
+
+        var focusTask = state.tasks.find(function (t) { return t.id === state.pomo.focusTaskId && !t.done; });
+        document.getElementById('pomoFocusTaskText').textContent = focusTask
+          ? '当前焦点：' + focusTask.text
+          : '当前焦点：在待办列表点击「🎯」设为专注任务';
+
+        document.getElementById('soundIconOn').style.display = state.pomo.soundOn ? 'block' : 'none';
+        document.getElementById('soundIconOff').style.display = state.pomo.soundOn ? 'none' : 'block';
+
+        document.querySelectorAll('.pomo-mode-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.mode === timer.mode);
+        });
+      }
+
+      function weeklyTaskCardHtml(t) {
+        var meta = QUAD_META[t.quad] || QUAD_META.q2;
+        var curWk = getCurrentWeekKey();
+        var taskWk = t.weekKey || curWk;
+        var isNotCurrentWeek = taskWk !== curWk;
+        var editKey = 'w:' + t.id;
+        var isEditing = ui.editingKey === editKey;
+        var bodyContent = isEditing
+          ? '<div class="inline-edit-wrap">' +
+              '<input class="inline-edit-input" type="text" data-edit-input="' + esc(editKey) + '" value="' + esc(t.text) + '" maxlength="120" style="font-size:13px;">' +
+              '<button class="btn btn-primary btn-sm" data-edit-save="' + esc(editKey) + '" style="padding:3px 8px;font-size:11.5px;">保存</button>' +
+              '<button class="btn btn-ghost btn-sm" data-edit-cancel="1" style="padding:3px 8px;font-size:11.5px;">取消</button>' +
+            '</div>'
+          : '<div class="wtask-text" data-waction="edit" title="点击编辑" style="cursor:text;font-size:13.5px;">' + esc(t.text) + '</div>';
+
+        return (
+          '<div class="wtask-item' + (t.done ? ' done' : '') + '" data-wid="' + esc(t.id) + '">' +
+            '<div class="wtask-main-row">' +
+              '<button class="check-btn" data-waction="toggle" title="切换完成状态" aria-label="切换完成状态" style="margin-top:2px;">' +
+                (t.done ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : '') +
+              '</button>' +
+              '<div class="wtask-body">' +
+                bodyContent +
+                '<div class="wtask-footer">' +
+                  '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                    '<span class="tag ' + meta.cls + '">' + esc(meta.short) + '</span>' +
+                    subtaskBadgeHtml(t, 'w', t.id) +
+                  '</div>' +
+                  '<div class="wtask-actions">' +
+                    '<button class="btn-icon" data-waction="edit" title="编辑待办" aria-label="编辑待办" style="width:24px;height:24px;">' +
+                      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>' +
+                    '</button>' +
+                    (isNotCurrentWeek && !t.done ? '<button class="push-today-btn" data-waction="carry" title="复制/顺延至本周待办">→ 顺延至本周</button>' : '') +
+                    '<button class="push-today-btn" data-waction="push" title="添加到今日焦点待办">→ 今日</button>' +
+                    '<select class="mini-select" data-waction="move-quad" aria-label="调整优先级" style="padding:1px 4px;">' +
+                      '<option value="q1"' + (t.quad === 'q1' ? ' selected' : '') + '>Q1</option>' +
+                      '<option value="q2"' + (t.quad === 'q2' ? ' selected' : '') + '>Q2</option>' +
+                      '<option value="q3"' + (t.quad === 'q3' ? ' selected' : '') + '>Q3</option>' +
+                      '<option value="q4"' + (t.quad === 'q4' ? ' selected' : '') + '>Q4</option>' +
+                    '</select>' +
+                    '<button class="btn-icon" data-waction="delete" title="删除周待办" aria-label="删除" style="width:24px;height:24px;">' +
+                      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>' +
+                    '</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            subtaskPanelHtml(t, 'w', t.id) +
+          '</div>'
+        );
+      }
+
+      function matchesWeeklySearch(t, q) {
+        if (!q) return true;
+        var low = q.toLowerCase();
+        if (String(t.text || '').toLowerCase().indexOf(low) !== -1) return true;
+        return ensureSubtasks(t).some(function (s) {
+          return String(s.text || '').toLowerCase().indexOf(low) !== -1;
+        });
+      }
+
+      function renderOverviewWeekly() {
+        var wk = ui.activeWeekKey || getCurrentWeekKey();
+        var rangeStr = formatWeekRange(wk, false);
+        var rel = getWeekRelationLabel(wk);
+        document.getElementById('ovWeekRangePill').textContent = rangeStr;
+        document.getElementById('ovWeekLabel').textContent = formatWeekRange(wk, true);
+        var badge = document.getElementById('ovWeekBadge');
+        badge.textContent = rel;
+        badge.className = wk === getCurrentWeekKey() ? 'week-badge-current' : 'week-badge-history';
+
+        var allWeekly = (state.weeklyTasks || []).filter(function (t) {
+          return (t.weekKey || getCurrentWeekKey()) === wk;
+        });
+        var sorted = sortTasks(allWeekly);
+        var container = document.getElementById('ovWeeklyList');
+        if (!sorted.length) {
+          container.innerHTML = '<div class="empty-state" style="padding:20px 10px;">' + esc(rel) + '（' + esc(rangeStr) + '）暂无待办，在上方输入框即可添加。</div>';
+        } else {
+          container.innerHTML = sorted.map(function (t) { return weeklyTaskCardHtml(t); }).join('');
+        }
+      }
+
+      function renderWeekly() {
+        var curWk = getCurrentWeekKey();
+        var wk = ui.activeWeekKey || curWk;
+        var rangeStr = formatWeekRange(wk, false);
+        var rel = getWeekRelationLabel(wk);
+        var q = (ui.weeklySearch || '').trim();
+        var isHistoryAll = ui.weeklyFilter === 'history';
+
+        document.getElementById('weekRangePill').textContent = isHistoryAll ? '全部历史归档' : rangeStr;
+        document.getElementById('weeklyViewLabel').textContent = formatWeekRange(wk, true);
+        var badge = document.getElementById('weeklyViewBadge');
+        badge.textContent = rel;
+        badge.className = wk === curWk ? 'week-badge-current' : 'week-badge-history';
+
+        // Populate week jump dropdown with all weeks that have data + current/prev/next
+        var weekSet = {};
+        weekSet[curWk] = true;
+        weekSet[wk] = true;
+        (state.weeklyTasks || []).forEach(function (t) {
+          weekSet[t.weekKey || curWk] = true;
+        });
+        var allKeys = Object.keys(weekSet).sort().reverse();
+        var jumpSel = document.getElementById('weekJumpSelect');
+        jumpSel.innerHTML = allKeys.map(function (k) {
+          var cnt = (state.weeklyTasks || []).filter(function (t) { return (t.weekKey || curWk) === k; }).length;
+          return '<option value="' + esc(k) + '"' + (k === wk ? ' selected' : '') + '>' +
+            esc(formatWeekRange(k, false)) + '（' + esc(getWeekRelationLabel(k)) + ' · ' + cnt + '项）</option>';
+        }).join('');
+
+        var allWeekly = state.weeklyTasks || [];
+        var scopeList = (isHistoryAll || q)
+          ? allWeekly
+          : allWeekly.filter(function (t) { return (t.weekKey || curWk) === wk; });
+
+        var filtered = scopeList.filter(function (t) {
+          if (!matchesWeeklySearch(t, q)) return false;
+          if (ui.weeklyFilter === 'active') return !t.done;
+          if (ui.weeklyFilter === 'done') return t.done;
+          if (ui.weeklyFilter === 'q1') return t.quad === 'q1' && !t.done;
+          return true;
+        });
+
+        var total = scopeList.length;
+        var done = scopeList.filter(function (t) { return t.done; }).length;
+        var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        document.getElementById('weekProgressFill').style.width = pct + '%';
+        document.getElementById('weekProgressText').textContent = done + '/' + total + ' (' + pct + '%)';
+
+        var grid = document.getElementById('weekGrid');
+        if (isHistoryAll || q) {
+          // Group by weekKey descending so every historical week stays neatly archived!
+          var groups = {};
+          filtered.forEach(function (t) {
+            var k = t.weekKey || curWk;
+            if (!groups[k]) groups[k] = [];
+            groups[k].push(t);
+          });
+          var gKeys = Object.keys(groups).sort().reverse();
+          if (!gKeys.length) {
+            grid.innerHTML = '<div class="empty-state">没有找到匹配的周待办记录。</div>';
+            return;
+          }
+          grid.innerHTML = gKeys.map(function (k) {
+            var items = sortTasks(groups[k]);
+            var gDone = items.filter(function (t) { return t.done; }).length;
+            var gPct = items.length ? Math.round((gDone / items.length) * 100) : 0;
+            return (
+              '<div class="week-archive-group">' +
+                '<div class="week-archive-head">' +
+                  '<span>' + esc(formatWeekRange(k, true)) + ' · ' + esc(getWeekRelationLabel(k)) + '</span>' +
+                  '<span>已完成 ' + gDone + '/' + items.length + ' (' + gPct + '%)</span>' +
+                '</div>' +
+                '<div class="week-list-spacious">' + items.map(function (t) { return weeklyTaskCardHtml(t); }).join('') + '</div>' +
+              '</div>'
+            );
+          }).join('');
+        } else {
+          var sorted = sortTasks(filtered);
+          if (!sorted.length) {
+            grid.innerHTML = '<div class="empty-state">' + esc(rel) + '（' + esc(rangeStr) + '）暂无符合条件的待办，在上方输入框添加吧。</div>';
+          } else {
+            grid.innerHTML = '<div class="week-list-spacious">' + sorted.map(function (t) { return weeklyTaskCardHtml(t); }).join('') + '</div>';
+          }
+        }
+      }
+
+            function renderAll() {
+        renderStats();
+        renderOverviewWeekly();
+        renderOverviewTasks();
+        renderMatrix();
+        renderWeekly();
+        renderNotes();
+        renderTemplates();
+        renderBookmarks();
+        renderPomo();
+      }
+
+      // View switcher
+      function switchView(viewName) {
+        ui.view = viewName;
+        document.querySelectorAll('.nav-tab').forEach(function (btn) {
+          var active = btn.dataset.view === viewName;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('.view-panel').forEach(function (panel) {
+          panel.classList.toggle('active', panel.id === 'view-' + viewName);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Task mutations
+      function addTask(text, quad) {
+        var clean = String(text || '').trim();
+        if (!clean) return;
+        state.tasks.unshift({
+          id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          text: clean,
+          quad: quad || 'q2',
+          done: false,
+          subtasks: []
+        });
+        saveState();
+        renderAll();
+        showToast('已添加待办');
+      }
+
+      function handleTaskAction(e) {
+        var item = e.target.closest('.task-item');
+        if (!item) return;
+        var id = item.dataset.id;
+        var task = state.tasks.find(function (t) { return t.id === id; });
+        if (!task) return;
+
+        var actionEl = e.target.closest('[data-action]');
+        if (!actionEl) return;
+        var action = actionEl.dataset.action;
+
+        if (action === 'toggle') {
+          task.done = !task.done;
+          saveState();
+          renderAll();
+        } else if (action === 'delete') {
+          state.tasks = state.tasks.filter(function (t) { return t.id !== id; });
+          if (state.pomo.focusTaskId === id) state.pomo.focusTaskId = null;
+          saveState();
+          renderAll();
+          showToast('已移除待办');
+        } else if (action === 'edit') {
+          ui.editingKey = 'd:' + id;
+          renderAll();
+          var inp = getActiveScope().querySelector('[data-edit-input="d:' + id + '"]');
+          if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        } else if (action === 'focus') {
+          state.pomo.focusTaskId = id;
+          saveState();
+          renderAll();
+          showToast('已设为番茄钟专注任务');
+        }
+      }
+
+      function handleTaskSelectChange(e) {
+        if (e.target.dataset.action !== 'move') return;
+        var item = e.target.closest('.task-item');
+        if (!item) return;
+        var task = state.tasks.find(function (t) { return t.id === item.dataset.id; });
+        if (!task) return;
+        task.quad = e.target.value;
+        saveState();
+        renderAll();
+        showToast('已移动至 ' + QUAD_META[task.quad].short);
+      }
+
+      // Event bindings
+      document.querySelectorAll('.nav-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () { switchView(btn.dataset.view); });
+      });
+
+      document.getElementById('btnGoWeekly').addEventListener('click', function () { switchView('weekly'); });
+      document.getElementById('btnGoMatrix').addEventListener('click', function () { switchView('matrix'); });
+      document.getElementById('btnGoNotes').addEventListener('click', function () { switchView('notes'); });
+      document.getElementById('btnGoTemplates').addEventListener('click', function () { switchView('templates'); });
+
+      document.getElementById('quickTaskForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = document.getElementById('quickTaskInput');
+        var quad = document.getElementById('quickTaskQuad').value;
+        addTask(input.value, quad);
+        input.value = '';
+      });
+
+      document.getElementById('matrixTaskForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = document.getElementById('matrixTaskInput');
+        var quad = document.getElementById('matrixTaskQuad').value;
+        addTask(input.value, quad);
+        input.value = '';
+      });
+
+      document.getElementById('overviewFilters').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-filter]');
+        if (!btn) return;
+        ui.overviewFilter = btn.dataset.filter;
+        document.querySelectorAll('#overviewFilters .filter-pill').forEach(function (p) {
+          p.classList.toggle('active', p.dataset.filter === ui.overviewFilter);
+        });
+        renderOverviewTasks();
+      });
+
+      document.getElementById('view-overview').addEventListener('click', handleTaskAction);
+      document.getElementById('view-overview').addEventListener('change', handleTaskSelectChange);
+      document.getElementById('view-matrix').addEventListener('click', handleTaskAction);
+      document.getElementById('view-matrix').addEventListener('change', handleTaskSelectChange);
+
+      document.getElementById('btnClearDone').addEventListener('click', function () {
+        var doneCount = state.tasks.filter(function (t) { return t.done; }).length;
+        if (!doneCount) {
+          showToast('目前没有已完成的任务');
+          return;
+        }
+        openConfirm('清理已完成任务', '确定删除 ' + doneCount + ' 项已完成待办吗？', function () {
+          state.tasks = state.tasks.filter(function (t) { return !t.done; });
+          saveState();
+          renderAll();
+          showToast('已清理 ' + doneCount + ' 项完成任务');
+        });
+      });
+
+      // Weekly tasks events
+      document.getElementById('weeklyTaskForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = document.getElementById('weeklyTaskInput');
+        var quad = document.getElementById('weeklyTaskQuad').value;
+        var clean = String(input.value || '').trim();
+        if (!clean) return;
+        var targetWk = ui.activeWeekKey || getCurrentWeekKey();
+        state.weeklyTasks.unshift({
+          id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          weekKey: targetWk,
+          text: clean,
+          quad: quad || 'q2',
+          done: false,
+          subtasks: []
+        });
+        input.value = '';
+        saveState();
+        renderAll();
+        showToast('已添加到 ' + getWeekRelationLabel(targetWk));
+      });
+
+      document.getElementById('weeklyFilters').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-wfilter]');
+        if (!btn) return;
+        ui.weeklyFilter = btn.dataset.wfilter;
+        document.querySelectorAll('#weeklyFilters .filter-pill').forEach(function (p) {
+          p.classList.toggle('active', p.dataset.wfilter === ui.weeklyFilter);
+        });
+        renderWeekly();
+      });
+
+      document.getElementById('weekGrid').addEventListener('click', handleWeeklyItemClick);
+      document.getElementById('weekGrid').addEventListener('change', handleWeeklyDayChange);
+
+      function findTaskByKey(key) {
+        var parts = String(key || '').split(':');
+        var kind = parts[0];
+        var id = parts.slice(1).join(':');
+        if (kind === 'd') return state.tasks.find(function (t) { return t.id === id; });
+        if (kind === 'w') return (state.weeklyTasks || []).find(function (t) { return t.id === id; });
+        return null;
+      }
+
+      function getActiveScope() {
+        return document.querySelector('.view-panel.active') || document;
+      }
+
+      function saveInlineEdit(key, triggerEl) {
+        var scope = (triggerEl && triggerEl.closest('.inline-edit-wrap')) || getActiveScope();
+        var input = scope.querySelector('[data-edit-input="' + key + '"]');
+        var task = findTaskByKey(key);
+        if (input && task) {
+          var clean = input.value.trim();
+          if (clean) {
+            task.text = clean;
+            saveState();
+            showToast('已更新待办内容');
+          }
+        }
+        ui.editingKey = null;
+        renderAll();
+      }
+
+      function addSubtaskByKey(key, triggerEl) {
+        var scope = (triggerEl && triggerEl.closest('[data-sub-panel]')) || getActiveScope();
+        var input = scope.querySelector('[data-sub-input="' + key + '"]');
+        var task = findTaskByKey(key);
+        if (!input || !task) return;
+        var clean = input.value.trim();
+        if (!clean) return;
+        ensureSubtasks(task).push({
+          id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          text: clean,
+          done: false
+        });
+        saveState();
+        renderAll();
+        var nextInput = getActiveScope().querySelector('[data-sub-input="' + key + '"]');
+        if (nextInput) nextInput.focus();
+      }
+
+      function saveSubtaskEdit(subKey, triggerEl) {
+        var parts = String(subKey || '').split('::');
+        var parentKey = parts[0];
+        var subId = parts.slice(1).join('::');
+        var scope = (triggerEl && triggerEl.closest('.inline-edit-wrap')) || getActiveScope();
+        var input = scope.querySelector('[data-sub-edit-input="' + subKey + '"]');
+        var parentTask = findTaskByKey(parentKey);
+        if (input && parentTask) {
+          var clean = input.value.trim();
+          var sub = ensureSubtasks(parentTask).find(function (s) { return s.id === subId; });
+          if (clean && sub) {
+            sub.text = clean;
+            saveState();
+            showToast('已更新子事项');
+          }
+        }
+        ui.editingSubKey = null;
+        renderAll();
+      }
+
+      function handleWeeklyItemClick(e) {
+        var actionEl = e.target.closest('[data-waction]');
+        if (!actionEl) return;
+        var item = actionEl.closest('[data-wid]');
+        if (!item) return;
+        var id = item.dataset.wid;
+        var wt = state.weeklyTasks.find(function (t) { return t.id === id; });
+        if (!wt) return;
+        var action = actionEl.dataset.waction;
+
+        if (action === 'toggle') {
+          wt.done = !wt.done;
+          saveState();
+          renderAll();
+        } else if (action === 'edit') {
+          ui.editingKey = 'w:' + id;
+          renderAll();
+          var inp = getActiveScope().querySelector('[data-edit-input="w:' + id + '"]');
+          if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        } else if (action === 'delete') {
+          state.weeklyTasks = state.weeklyTasks.filter(function (t) { return t.id !== id; });
+          saveState();
+          renderAll();
+          showToast('已移除本周待办');
+        } else if (action === 'carry') {
+          var curWk = getCurrentWeekKey();
+          var dup = state.weeklyTasks.some(function (t) { return (t.weekKey || curWk) === curWk && t.text === wt.text && !t.done; });
+          if (dup) {
+            showToast('本周待办中已有相同未完成事项');
+            return;
+          }
+          var clonedSubs = ensureSubtasks(wt).map(function (s, idx) {
+            return { id: 's_' + Date.now() + '_' + idx, text: s.text, done: s.done };
+          });
+          state.weeklyTasks.unshift({
+            id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            weekKey: curWk,
+            text: wt.text,
+            quad: wt.quad,
+            done: false,
+            subtasks: clonedSubs
+          });
+          saveState();
+          renderAll();
+          showToast('已顺延复制至本周待办（保留原历史记录）');
+        } else if (action === 'push') {
+          var exists = state.tasks.some(function (t) { return t.text === wt.text && !t.done; });
+          if (exists) {
+            showToast('今日待办中已有相同未完成事项');
+            return;
+          }
+          addTask(wt.text, wt.quad);
+          showToast('已同步到「今日焦点待办」');
+        }
+      }
+
+      function handleWeeklyDayChange(e) {
+        if (e.target.dataset.waction !== 'move-quad') return;
+        var item = e.target.closest('[data-wid]');
+        if (!item) return;
+        var wt = state.weeklyTasks.find(function (t) { return t.id === item.dataset.wid; });
+        if (!wt) return;
+        wt.quad = e.target.value;
+        saveState();
+        renderAll();
+        showToast('已调整为 ' + QUAD_META[wt.quad].short);
+      }
+
+      // Overview & Weekly shared week navigation bindings
+      document.getElementById('ovGoWeeklyFull').addEventListener('click', function () {
+        switchView('weekly');
+      });
+
+      document.addEventListener('click', function (e) {
+        var navBtn = e.target.closest('[data-week-nav]');
+        if (!navBtn) return;
+        var dir = navBtn.dataset.weekNav;
+        if (dir === 'prev') {
+          ui.activeWeekKey = shiftWeekKey(ui.activeWeekKey, -1);
+        } else if (dir === 'next') {
+          ui.activeWeekKey = shiftWeekKey(ui.activeWeekKey, 1);
+        } else if (dir === 'today') {
+          ui.activeWeekKey = getCurrentWeekKey();
+        }
+        if (ui.weeklyFilter === 'history') ui.weeklyFilter = 'all';
+        document.querySelectorAll('#weeklyFilters .filter-pill').forEach(function (p) {
+          p.classList.toggle('active', p.dataset.wfilter === ui.weeklyFilter);
+        });
+        renderAll();
+      });
+
+      document.getElementById('weekJumpSelect').addEventListener('change', function (e) {
+        ui.activeWeekKey = e.target.value;
+        if (ui.weeklyFilter === 'history') ui.weeklyFilter = 'all';
+        document.querySelectorAll('#weeklyFilters .filter-pill').forEach(function (p) {
+          p.classList.toggle('active', p.dataset.wfilter === ui.weeklyFilter);
+        });
+        renderAll();
+      });
+
+      document.getElementById('weeklySearchInput').addEventListener('input', function (e) {
+        ui.weeklySearch = e.target.value;
+        renderWeekly();
+      });
+
+      document.getElementById('ovWeeklyAddForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = document.getElementById('ovWeeklyInput');
+        var quad = document.getElementById('ovWeeklyQuad').value;
+        var clean = String(input.value || '').trim();
+        if (!clean) return;
+        var targetWk = ui.activeWeekKey || getCurrentWeekKey();
+        state.weeklyTasks.unshift({
+          id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          weekKey: targetWk,
+          text: clean,
+          quad: quad || 'q2',
+          done: false,
+          subtasks: []
+        });
+        input.value = '';
+        saveState();
+        renderAll();
+        showToast('已添加到 ' + getWeekRelationLabel(targetWk));
+      });
+
+      document.getElementById('ovWeeklyList').addEventListener('click', handleWeeklyItemClick);
+      document.getElementById('ovWeeklyList').addEventListener('change', handleWeeklyDayChange);
+
+      // Global delegated handlers for inline edit & subtasks
+      document.addEventListener('click', function (e) {
+        var saveBtn = e.target.closest('[data-edit-save]');
+        if (saveBtn) {
+          saveInlineEdit(saveBtn.dataset.editSave, saveBtn);
+          return;
+        }
+        if (e.target.closest('[data-edit-cancel]')) {
+          ui.editingKey = null;
+          renderAll();
+          return;
+        }
+        var subToggle = e.target.closest('[data-sub-toggle]');
+        if (subToggle) {
+          var key = subToggle.dataset.subToggle;
+          ui.openSubtasks[key] = !ui.openSubtasks[key];
+          renderAll();
+          if (ui.openSubtasks[key]) {
+            var subInp = getActiveScope().querySelector('[data-sub-input="' + key + '"]');
+            if (subInp) subInp.focus();
+          }
+          return;
+        }
+        var subAdd = e.target.closest('[data-sub-add]');
+        if (subAdd) {
+          addSubtaskByKey(subAdd.dataset.subAdd, subAdd);
+          return;
+        }
+        var subEditSaveBtn = e.target.closest('[data-sub-edit-save]');
+        if (subEditSaveBtn) {
+          saveSubtaskEdit(subEditSaveBtn.dataset.subEditSave, subEditSaveBtn);
+          return;
+        }
+        if (e.target.closest('[data-sub-edit-cancel]')) {
+          ui.editingSubKey = null;
+          renderAll();
+          return;
+        }
+        var subActionBtn = e.target.closest('[data-sub-action]');
+        if (subActionBtn) {
+          var row = subActionBtn.closest('[data-sub-parent]');
+          if (!row) return;
+          var parentKey = row.dataset.subParent;
+          var parentTask = findTaskByKey(parentKey);
+          if (!parentTask) return;
+          var subId = row.dataset.subId;
+          var subs = ensureSubtasks(parentTask);
+          if (subActionBtn.dataset.subAction === 'edit') {
+            ui.editingSubKey = parentKey + '::' + subId;
+            renderAll();
+            var seInp = getActiveScope().querySelector('[data-sub-edit-input="' + ui.editingSubKey + '"]');
+            if (seInp) { seInp.focus(); seInp.setSelectionRange(seInp.value.length, seInp.value.length); }
+            return;
+          } else if (subActionBtn.dataset.subAction === 'toggle') {
+            var sub = subs.find(function (s) { return s.id === subId; });
+            if (sub) sub.done = !sub.done;
+          } else if (subActionBtn.dataset.subAction === 'delete') {
+            parentTask.subtasks = subs.filter(function (s) { return s.id !== subId; });
+            if (ui.editingSubKey === parentKey + '::' + subId) ui.editingSubKey = null;
+          }
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.target.matches('[data-edit-input]')) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveInlineEdit(e.target.dataset.editInput, e.target);
+          } else if (e.key === 'Escape') {
+            ui.editingKey = null;
+            renderAll();
+          }
+        } else if (e.target.matches('[data-sub-edit-input]')) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveSubtaskEdit(e.target.dataset.subEditInput, e.target);
+          } else if (e.key === 'Escape') {
+            ui.editingSubKey = null;
+            renderAll();
+          }
+        } else if (e.target.matches('[data-sub-input]')) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addSubtaskByKey(e.target.dataset.subInput, e.target);
+          }
+        }
+      });
+
+      document.getElementById('btnClearWeeklyDone').addEventListener('click', function () {
+        var curWk = getCurrentWeekKey();
+        var wk = ui.activeWeekKey || curWk;
+        var count = state.weeklyTasks.filter(function (t) { return (t.weekKey || curWk) === wk && t.done; }).length;
+        if (!count) {
+          showToast('当前查看的周暂无已完成待办');
+          return;
+        }
+        openConfirm('清理当前周已完成', '确定删除 ' + formatWeekRange(wk, false) + ' 的 ' + count + ' 项已完成待办吗？（其他历史周不会受影响）', function () {
+          state.weeklyTasks = state.weeklyTasks.filter(function (t) { return !((t.weekKey || curWk) === wk && t.done); });
+          saveState();
+          renderAll();
+          showToast('已清理当前周 ' + count + ' 项已完成待办');
+        });
+      });
+
+      // Pomodoro events
+      function stopTimer() {
+        if (timer.intervalId) {
+          clearInterval(timer.intervalId);
+          timer.intervalId = null;
+        }
+        timer.running = false;
+      }
+
+      document.querySelectorAll('.pomo-mode-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          stopTimer();
+          timer.mode = btn.dataset.mode;
+          var mins = Number(btn.dataset.min) || 25;
+          timer.totalSec = mins * 60;
+          timer.leftSec = timer.totalSec;
+          renderPomo();
+        });
+      });
+
+      document.getElementById('pomoStartBtn').addEventListener('click', function () {
+        if (timer.running) {
+          stopTimer();
+          renderPomo();
+          return;
+        }
+        timer.running = true;
+        renderPomo();
+        timer.intervalId = setInterval(function () {
+          if (timer.leftSec > 0) {
+            timer.leftSec -= 1;
+            renderPomo();
+          } else {
+            stopTimer();
+            playChime();
+            if (timer.mode === 'focus') {
+              state.pomo.count += 1;
+              state.pomo.minutes += Math.round(timer.totalSec / 60);
+              saveState();
+              renderStats();
+              showToast('🎉 完成一个专注番茄！起身喝口水吧');
+            } else {
+              showToast('休息结束，准备开始下一轮专注');
+            }
+            timer.leftSec = timer.totalSec;
+            renderPomo();
+          }
+        }, 1000);
+      });
+
+      document.getElementById('pomoResetBtn').addEventListener('click', function () {
+        stopTimer();
+        timer.leftSec = timer.totalSec;
+        renderPomo();
+      });
+
+      document.getElementById('pomoSoundToggle').addEventListener('click', function () {
+        state.pomo.soundOn = !state.pomo.soundOn;
+        saveState();
+        renderPomo();
+        showToast(state.pomo.soundOn ? '已开启结束提示音' : '已静音');
+      });
+
+      // Notes events
+      document.getElementById('overviewScratchpad').addEventListener('input', function (e) {
+        state.notes.scratch = e.target.value;
+        saveState();
+        renderStats();
+        document.getElementById('scratchpadSavedHint').textContent = '刚刚已保存';
+      });
+
+      document.getElementById('btnCopyScratchpad').addEventListener('click', function () {
+        copyText(state.notes.scratch || '', '已复制速记内容');
+      });
+
+      document.getElementById('btnClearScratchpad').addEventListener('click', function () {
+        if (!(state.notes.scratch || '').trim()) return;
+        openConfirm('清空随手速记', '确定清空当前随手速记内容吗？', function () {
+          state.notes.scratch = '';
+          saveState();
+          renderNotes();
+          renderStats();
+          showToast('已清空速记');
+        });
+      });
+
+      document.getElementById('noteTabs').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-note]');
+        if (!btn) return;
+        ui.activeNote = btn.dataset.note;
+        renderNotes();
+      });
+
+      document.getElementById('mdEditor').addEventListener('input', function (e) {
+        state.notes[ui.activeNote] = e.target.value;
+        saveState();
+        document.getElementById('mdPreview').innerHTML = renderMarkdown(e.target.value);
+        if (ui.activeNote === 'scratch') {
+          document.getElementById('overviewScratchpad').value = e.target.value;
+        }
+        renderStats();
+      });
+
+      document.querySelectorAll('.md-insert-bar [data-md]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var editor = document.getElementById('mdEditor');
+          var snippet = btn.dataset.md.replace(/\\n/g, '\n');
+          var start = editor.selectionStart || editor.value.length;
+          var end = editor.selectionEnd || editor.value.length;
+          var before = editor.value.slice(0, start);
+          var after = editor.value.slice(end);
+          editor.value = before + snippet + after;
+          editor.focus();
+          editor.selectionStart = editor.selectionEnd = start + snippet.length;
+          state.notes[ui.activeNote] = editor.value;
+          saveState();
+          document.getElementById('mdPreview').innerHTML = renderMarkdown(editor.value);
+          renderStats();
+        });
+      });
+
+      document.getElementById('btnInsertReviewTpl').addEventListener('click', function () {
+        var tpl = '## 今日复盘（' + getTodayStr() + '）\n\n### Keep（做得好的）\n- \n\n### Problem（需要改进）\n- \n\n### Try（明日行动）\n- [ ] \n';
+        ui.activeNote = 'review';
+        state.notes.review = (state.notes.review ? state.notes.review.trim() + '\n\n---\n\n' : '') + tpl;
+        saveState();
+        renderNotes();
+        renderStats();
+        showToast('已插入今日复盘骨架');
+      });
+
+      document.getElementById('btnCopyNoteMd').addEventListener('click', function () {
+        copyText(state.notes[ui.activeNote] || '', '已复制 Markdown 全文');
+      });
+
+      document.getElementById('btnDownloadNoteMd').addEventListener('click', function () {
+        var names = { scratch: '随手速记', review: '今日复盘', weekly: '本周日志' };
+        var filename = (names[ui.activeNote] || '笔记') + '_' + getTodayStr() + '.md';
+        var blob = new Blob([state.notes[ui.activeNote] || ''], { type: 'text/markdown;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已导出 ' + filename);
+      });
+
+      // Templates events
+      function handleTemplateAction(e) {
+        var btn = e.target.closest('[data-tpl-action]');
+        if (!btn) return;
+        var card = btn.closest('[data-tpl-id]');
+        if (!card) return;
+        var tpl = STATIC_TEMPLATES.find(function (t) { return t.id === card.dataset.tplId; });
+        if (!tpl) return;
+
+        if (btn.dataset.tplAction === 'copy') {
+          copyText(tpl.content, '已复制「' + tpl.title + '」');
+        } else if (btn.dataset.tplAction === 'insert') {
+          ui.activeNote = 'review';
+          state.notes.review = tpl.content + (state.notes.review ? '\n\n---\n\n' + state.notes.review : '');
+          saveState();
+          renderNotes();
+          renderStats();
+          switchView('notes');
+          showToast('已填入「今日复盘」');
+        }
+      }
+
+      document.getElementById('overviewTemplateList').addEventListener('click', handleTemplateAction);
+      document.getElementById('fullTemplateList').addEventListener('click', handleTemplateAction);
+
+      document.getElementById('templateCatFilters').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        ui.templateCat = btn.dataset.cat;
+        document.querySelectorAll('#templateCatFilters .filter-pill').forEach(function (p) {
+          p.classList.toggle('active', p.dataset.cat === ui.templateCat);
+        });
+        renderTemplates();
+      });
+
+      // Bookmarks modal & actions
+      document.getElementById('btnOpenBookmarkModal').addEventListener('click', function () {
+        document.getElementById('bmName').value = '';
+        document.getElementById('bmUrl').value = '';
+        document.getElementById('bmDesc').value = '';
+        document.getElementById('bmIcon').value = '🔗';
+        document.getElementById('bookmarkModal').classList.add('open');
+      });
+
+      document.getElementById('btnCancelBookmark').addEventListener('click', function () {
+        document.getElementById('bookmarkModal').classList.remove('open');
+      });
+
+      document.getElementById('btnSaveBookmark').addEventListener('click', function () {
+        var name = document.getElementById('bmName').value.trim();
+        var url = document.getElementById('bmUrl').value.trim();
+        var desc = document.getElementById('bmDesc').value.trim();
+        var icon = document.getElementById('bmIcon').value.trim() || '🔗';
+        if (!name || !url) {
+          showToast('请填写名称和网址');
+          return;
+        }
+        if (!/^https?:\/\//i.test(url)) {
+          url = 'https://' + url;
+        }
+        state.bookmarks.push({
+          id: 'b_' + Date.now(),
+          name: name,
+          url: url,
+          desc: desc,
+          icon: icon
+        });
+        saveState();
+        renderBookmarks();
+        document.getElementById('bookmarkModal').classList.remove('open');
+        showToast('已添加快捷入口');
+      });
+
+      document.getElementById('bookmarkGrid').addEventListener('click', function (e) {
+        var delBtn = e.target.closest('[data-bm-action="delete"]');
+        if (!delBtn) return;
+        e.preventDefault();
+        var card = delBtn.closest('[data-bm-id]');
+        if (!card) return;
+        var id = card.dataset.bmId;
+        state.bookmarks = state.bookmarks.filter(function (b) { return b.id !== id; });
+        saveState();
+        renderBookmarks();
+        showToast('已移除入口');
+      });
+
+      // Confirm modal buttons
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('btnConfirmOk').addEventListener('click', function () {
+        if (typeof confirmCallback === 'function') confirmCallback();
+        closeConfirm();
+      });
+
+      // Backup / Import / Reset
+      document.getElementById('btnExportBackup').addEventListener('click', function () {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = '个人工作台备份_' + getTodayStr() + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已导出 JSON 备份');
+      });
+
+      document.getElementById('btnImportBackupTrigger').addEventListener('click', function () {
+        document.getElementById('importBackupFile').click();
+      });
+
+      document.getElementById('importBackupFile').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var imported = JSON.parse(String(reader.result || '{}'));
+            if (!imported || !Array.isArray(imported.tasks)) {
+              showToast('备份文件格式不正确');
+              return;
+            }
+            var def = getDefaultState();
+            state = {
+              tasks: imported.tasks,
+              notes: imported.notes && typeof imported.notes === 'object' ? Object.assign({}, def.notes, imported.notes) : def.notes,
+              weeklyTasks: Array.isArray(imported.weeklyTasks) ? imported.weeklyTasks : def.weeklyTasks,
+              bookmarks: Array.isArray(imported.bookmarks) ? imported.bookmarks : def.bookmarks,
+              pomo: imported.pomo && typeof imported.pomo === 'object' ? Object.assign({}, def.pomo, imported.pomo) : def.pomo
+            };
+            saveState();
+            renderAll();
+            showToast('备份已导入');
+          } catch (err) {
+            showToast('读取备份失败，请确认文件为有效 JSON');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btnResetDemo').addEventListener('click', function () {
+        openConfirm('恢复示例数据', '将重置所有待办、笔记与自定义导航为初始示例，确定继续吗？', function () {
+          stopTimer();
+          state = getDefaultState();
+          saveState();
+          renderAll();
+          showToast('已恢复初始示例数据');
+        });
+      });
+
+      // Close modals on backdrop click
+      document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+        backdrop.addEventListener('click', function (e) {
+          if (e.target === backdrop) backdrop.classList.remove('open');
+        });
+      });
+
+      // Init
+      updateClock();
+      setInterval(updateClock, 15000);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

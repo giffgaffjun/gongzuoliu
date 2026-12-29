@@ -1,0 +1,75 @@
+{
+  "tasks": [],
+  "notes": {
+    "scratch": "# 随手速记\n\n- 随时记下突发想法、临时数字或待查问题\n- 切换到顶部「速记与复盘」可开启 Markdown 双栏实时预览\n",
+    "review": "## 今日复盘（2026-12-29）\n\n### 今日最满意的一件事\n- \n\n### 卡点与消耗精力之处\n- \n\n### 明天只做最重要的 3 件事\n- [ ] \n- [ ] \n- [ ] \n",
+    "weekly": "## 本周工作日志\n\n### 周一\n- \n\n### 周二\n- \n\n### 周三\n- \n\n### 周四\n- \n\n### 周五\n- \n"
+  },
+  "weeklyTasks": [
+    {
+      "id": "w_1798559636763_wkbn",
+      "weekKey": "2026-12-28",
+      "text": "123",
+      "quad": "q2",
+      "done": false,
+      "subtasks": []
+    },
+    {
+      "id": "w1",
+      "weekKey": "2026-12-28",
+      "text": "拆解本周 3 个核心业务目标并排定节奏",
+      "quad": "q1",
+      "done": true,
+      "subtasks": [
+        {
+          "id": "ws1",
+          "text": "确认本周最高优先级交付物",
+          "done": true
+        },
+        {
+          "id": "ws2",
+          "text": "对齐协同人时间节点",
+          "done": true
+        }
+      ]
+    }
+  ],
+  "bookmarks": [
+    {
+      "id": "b1",
+      "name": "Google 搜索",
+      "url": "https://www.google.com",
+      "desc": "资料检索与查询",
+      "icon": "🔎"
+    },
+    {
+      "id": "b2",
+      "name": "腾讯文档",
+      "url": "https://docs.qq.com",
+      "desc": "在线文档与表格协作",
+      "icon": "📄"
+    },
+    {
+      "id": "b3",
+      "name": "飞书工作台",
+      "url": "https://www.feishu.cn",
+      "desc": "消息、日历与知识库",
+      "icon": "💬"
+    },
+    {
+      "id": "b4",
+      "name": "Markdown 语法速查",
+      "url": "https://markdown.com.cn",
+      "desc": "常用排版参考",
+      "icon": "✍️"
+    }
+  ],
+  "pomo": {
+    "date": "2026-12-30",
+    "count": 0,
+    "minutes": 0,
+    "focusTaskId": null,
+    "soundOn": true
+  },
+  "updatedAt": 0
+}
